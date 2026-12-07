@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_intelligence_analysis_list" model="ir.ui.view">
+        <field name="name">mrp.intelligence.analysis.list</field>
+        <field name="model">mrp.intelligence.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Manufacturing Intelligence Analyses"
+                  decoration-success="state == 'done' and at_risk_mo_count == 0"
+                  decoration-warning="state == 'done' and at_risk_mo_count &gt; 0"
+                  decoration-danger="state == 'error'">
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="warehouse_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="mo_count"/>
+                <field name="at_risk_mo_count"/>
+                <field name="shortage_count"/>
+                <field name="alert_count"/>
+                <field name="ai_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+                <field name="requester_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_analysis_kanban" model="ir.ui.view">
+        <field name="name">mrp.intelligence.analysis.kanban</field>
+        <field name="model">mrp.intelligence.analysis</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="mo_count"/>
+                <field name="at_risk_mo_count"/>
+                <field name="shortage_count"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb-1">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <span class="badge text-bg-secondary"><field name="scope"/></span>
+                            </div>
+                            <div class="text-muted small">
+                                MOs: <field name="mo_count"/> | At Risk: <field name="at_risk_mo_count"/> | Shortages: <field name="shortage_count"/>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-2">
+                                <field name="requester_id" widget="many2one_avatar_user"/>
+                                <field name="ai_status" widget="badge"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_analysis_form" model="ir.ui.view">
+        <field name="name">mrp.intelligence.analysis.form</field>
+        <field name="model">mrp.intelligence.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Manufacturing Intelligence Analysis">
+                <header>
+                    <button name="action_run_analysis" string="Run Analysis" type="object" class="btn-primary" invisible="state == 'cancelled'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="scope"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="warehouse_id"/>
+                            <field name="requester_id"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="run_timestamp"/>
+                            <field name="ai_status" widget="badge"/>
+                        </group>
+                    </group>
+                    <group string="Summary &amp; KPIs" invisible="state != 'done'">
+                        <group>
+                            <field name="mo_count"/>
+                            <field name="ready_mo_count"/>
+                            <field name="at_risk_mo_count"/>
+                        </group>
+                        <group>
+                            <field name="shortage_count"/>
+                            <field name="critical_shortage_count"/>
+                            <field name="recommendation_count"/>
+                            <field name="alert_count"/>
+                        </group>
+                    </group>
+                    <group string="Deterministic Summary" invisible="not summary">
+                        <field name="summary" nolabel="1"/>
+                    </group>
+                    <group string="AI Explanation &amp; Priorities" invisible="not ai_explanation">
+                        <field name="ai_explanation" nolabel="1"/>
+                    </group>
+                    <group string="Assumptions &amp; Methodology" invisible="not assumptions_note">
+                        <field name="assumptions_note" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Target MOs" name="target_mos">
+                            <field name="production_ids"/>
+                        </page>
+                        <page string="MO &amp; Capacity Findings" name="findings">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-danger="readiness_state == 'blocked'" decoration-warning="readiness_state == 'at_risk'" decoration-success="readiness_state == 'ready'">
+                                    <field name="finding_type"/>
+                                    <field name="production_id"/>
+                                    <field name="product_id"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="planned_qty" optional="show"/>
+                                    <field name="planned_hours" optional="show"/>
+                                    <field name="available_hours" optional="show"/>
+                                    <field name="utilization_pct" optional="show"/>
+                                    <field name="readiness_state" widget="badge"/>
+                                    <field name="risk_level" widget="badge"/>
+                                    <field name="constraint_type"/>
+                                    <field name="risk_reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Component Shortages" name="shortages">
+                            <field name="shortage_ids" readonly="1">
+                                <list decoration-danger="shortage_type == 'confirmed'" decoration-warning="shortage_type in ('date_specific', 'forecast')">
+                                    <field name="product_id"/>
+                                    <field name="warehouse_id"/>
+                                    <field name="required_qty"/>
+                                    <field name="reserved_qty"/>
+                                    <field name="available_qty"/>
+                                    <field name="free_qty"/>
+                                    <field name="forecast_qty"/>
+                                    <field name="shortage_qty"/>
+                                    <field name="shortage_type" widget="badge"/>
+                                    <field name="need_date"/>
+                                    <field name="mto_mts_context"/>
+                                    <field name="affected_mo_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recommendations" name="recommendations">
+                            <field name="recommendation_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="option_type" widget="badge"/>
+                                    <field name="proposed_qty"/>
+                                    <field name="expected_lead_days"/>
+                                    <field name="partner_id"/>
+                                    <field name="score"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="feedback_rating"/>
+                                    <field name="explanation"/>
+                                    <button name="action_create_draft_rfq" string="Create Draft RFQ" type="object" class="btn-link" invisible="option_type != 'buy' or draft_purchase_id"/>
+                                    <button name="action_create_draft_mo" string="Create Draft MO" type="object" class="btn-link" invisible="option_type not in ('manufacture', 'subcontract') or draft_production_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="What-If Scenarios" name="scenarios">
+                            <field name="scenario_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="production_id"/>
+                                    <field name="simulated_qty"/>
+                                    <field name="simulated_date_start"/>
+                                    <field name="alternate_workcenter_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Operational Alerts" name="alerts">
+                            <field name="alert_ids">
+                                <list decoration-danger="severity == 'critical'" decoration-warning="severity == 'high'">
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="severity" widget="badge"/>
+                                    <field name="title"/>
+                                    <field name="due_date"/>
+                                    <field name="assigned_to"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_analysis_search" model="ir.ui.view">
+        <field name="name">mrp.intelligence.analysis.search</field>
+        <field name="model">mrp.intelligence.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Search Analyses">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <field name="requester_id"/>
+                <filter string="Completed" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="With Shortages" name="with_shortages" domain="[('shortage_count', '&gt;', 0)]"/>
+                <filter string="Daily Briefings" name="briefings" domain="[('scope', '=', 'daily_briefing')]"/>
+                <group>
+                    <filter string="Scope" name="group_scope" context="{'group_by': 'scope'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Warehouse" name="group_wh" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_analysis" model="ir.actions.act_window">
+        <field name="name">Intelligence Analyses</field>
+        <field name="res_model">mrp.intelligence.analysis</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <record id="view_mrp_intelligence_shortage_list" model="ir.ui.view">
+        <field name="name">mrp.intelligence.shortage.list</field>
+        <field name="model">mrp.intelligence.shortage</field>
+        <field name="arch" type="xml">
+            <list string="Component Shortages" create="0"
+                  decoration-danger="shortage_type == 'confirmed'"
+                  decoration-warning="shortage_type in ('date_specific', 'forecast')">
+                <field name="analysis_id"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="required_qty"/>
+                <field name="available_qty"/>
+                <field name="free_qty"/>
+                <field name="forecast_qty"/>
+                <field name="shortage_qty"/>
+                <field name="shortage_type" widget="badge"/>
+                <field name="need_date"/>
+                <field name="mto_mts_context"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_shortage_graph" model="ir.ui.view">
+        <field name="name">mrp.intelligence.shortage.graph</field>
+        <field name="model">mrp.intelligence.shortage</field>
+        <field name="arch" type="xml">
+            <graph string="Shortage Exposure" type="bar">
+                <field name="product_id"/>
+                <field name="shortage_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_shortage" model="ir.actions.act_window">
+        <field name="name">Shortage Exposure</field>
+        <field name="res_model">mrp.intelligence.shortage</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+</odoo>

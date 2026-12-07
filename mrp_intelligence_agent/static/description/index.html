@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MRP Intelligence Agent</title>
+</head>
+
+<body
+    style="margin: 0; padding: 30px 0; background-color: #ffffff; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a;">
+    <!-- MRP Intelligence Agent - app description.
+     Odoo Apps vendor guidelines: Bootstrap 4 classes + inline color/font/margin/padding/border only,
+     no JavaScript, no modals, images from static/description only, external links limited to mailto:. -->
+
+    <!-- ============================== HERO ============================== -->
+    <section class="oe_container" style="padding: 0; margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div
+                style="background: linear-gradient(135deg, #0b1220 0%, #10233f 55%, #0e4a5c 100%); border-radius: 28px; padding: 60px 40px 45px 40px; border: 1px solid #1e3a5f;">
+                <div class="row align-items-center"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                    <div class="col-lg-7"
+                        style="flex: 1 1 650px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 30px;">
+                        <div style="margin-bottom: 22px;">
+                            <img src="icon.png" alt="MRP Intelligence Agent"
+                                style="width: 80px; height: 80px; border-radius: 18px; border: 2px solid #22d3ee; vertical-align: middle;" />
+                            <span
+                                style="color: #67e8f9; font-size: 16px; font-weight: 700; letter-spacing: 2px; margin-left: 15px; vertical-align: middle;">ODOO
+                                19 &bull; MANUFACTURING</span>
+                        </div>
+                        <h1
+                            style="color: #f8fafc; font-size: 50px; font-weight: 800; line-height: 1.15; margin-bottom: 20px;">
+                            Know which orders will be late <span style="color: #22d3ee;">before</span> they are late.
+                        </h1>
+                        <p style="color: #cbd5e1; font-size: 21px; line-height: 1.65; margin-bottom: 28px;">
+                            <strong style="color: #f1f5f9;">MRP Intelligence Agent</strong> checks every Manufacturing
+                            Order for missing components,
+                            late supply and overloaded work centers, explains why, and suggests the next step &mdash;
+                            using your own
+                            Odoo Manufacturing, Inventory and Purchase data. You stay in control: nothing is confirmed
+                            without you.
+                        </p>
+                        <div>
+                            <span
+                                style="display: inline-block; background-color: #0e7490; color: #ecfeff; font-size: 16px; font-weight: 600; padding: 8px 18px; border-radius: 25px; margin: 0 8px 10px 0;">Community
+                                &amp; Enterprise</span>
+                            <span
+                                style="display: inline-block; background-color: #1e293b; color: #e2e8f0; font-size: 16px; font-weight: 600; padding: 8px 18px; border-radius: 25px; border: 1px solid #334155; margin: 0 8px 10px 0;">Works
+                                without external AI</span>
+                            <span
+                                style="display: inline-block; background-color: #1e293b; color: #e2e8f0; font-size: 16px; font-weight: 600; padding: 8px 18px; border-radius: 25px; border: 1px solid #334155; margin: 0 8px 10px 0;">Human-in-the-loop</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-5"
+                        style="flex: 1 1 425px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                            <div class="col-6"
+                                style="flex: 1 1 188px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 18px;">
+                                <div
+                                    style="background-color: rgba(255,255,255,0.06); border: 1px solid #23476b; border-radius: 18px; padding: 22px; text-align: center;">
+                                    <div style="color: #22d3ee; font-size: 42px; font-weight: 800; line-height: 1;">4
+                                    </div>
+                                    <div style="color: #cbd5e1; font-size: 16px; margin-top: 8px;">analysis modes</div>
+                                </div>
+                            </div>
+                            <div class="col-6"
+                                style="flex: 1 1 188px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 18px;">
+                                <div
+                                    style="background-color: rgba(255,255,255,0.06); border: 1px solid #23476b; border-radius: 18px; padding: 22px; text-align: center;">
+                                    <div style="color: #a78bfa; font-size: 42px; font-weight: 800; line-height: 1;">3
+                                    </div>
+                                    <div style="color: #cbd5e1; font-size: 16px; margin-top: 8px;">security roles</div>
+                                </div>
+                            </div>
+                            <div class="col-6"
+                                style="flex: 1 1 188px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 18px;">
+                                <div
+                                    style="background-color: rgba(255,255,255,0.06); border: 1px solid #23476b; border-radius: 18px; padding: 22px; text-align: center;">
+                                    <div style="color: #34d399; font-size: 42px; font-weight: 800; line-height: 1;">0
+                                    </div>
+                                    <div style="color: #cbd5e1; font-size: 16px; margin-top: 8px;">automatic
+                                        confirmations</div>
+                                </div>
+                            </div>
+                            <div class="col-6"
+                                style="flex: 1 1 188px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 18px;">
+                                <div
+                                    style="background-color: rgba(255,255,255,0.06); border: 1px solid #23476b; border-radius: 18px; padding: 22px; text-align: center;">
+                                    <div style="color: #fbbf24; font-size: 42px; font-weight: 800; line-height: 1;">
+                                        Local</div>
+                                    <div style="color: #cbd5e1; font-size: 16px; margin-top: 8px;">engine by default
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== WHY ============================== -->
+    <section class="oe_container" style="margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div class="text-center" style="text-align: center; margin-bottom: 32px;">
+                <span style="color: #0e7490; font-size: 16px; font-weight: 700; letter-spacing: 2px;">WHY PLANNERS USE
+                    IT</span>
+                <h2 style="color: #0f172a; font-size: 38px; font-weight: 800; margin-top: 8px;">Built on Odoo logic, not
+                    on guesses</h2>
+            </div>
+            <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-top: 5px solid #0891b2; border-radius: 18px; padding: 30px;">
+                        <div
+                            style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 15px; background-color: #ecfeff; color: #0e7490; font-size: 25px; font-weight: 800; margin-bottom: 18px;">
+                            &#10003;</div>
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 10px;">Your ERP
+                            stays the source of truth</h4>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.65; margin-bottom: 0;">
+                            Quantities, BoM explosions, forecasts, safety stock, routes and work-center capacity are
+                            computed from
+                            standard Odoo models. The AI only explains the result.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-top: 5px solid #7c3aed; border-radius: 18px; padding: 30px;">
+                        <div
+                            style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 15px; background-color: #f5f3ff; color: #6d28d9; font-size: 25px; font-weight: 800; margin-bottom: 18px;">
+                            &#9998;</div>
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 10px;">You decide,
+                            every time</h4>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.65; margin-bottom: 0;">
+                            It never confirms Manufacturing Orders, validates transfers, edits BoMs or changes
+                            reservations.
+                            Draft RFQs and draft MOs are prepared only when an authorized user clicks.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-top: 5px solid #059669; border-radius: 18px; padding: 30px;">
+                        <div
+                            style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 15px; background-color: #ecfdf5; color: #047857; font-size: 25px; font-weight: 800; margin-bottom: 18px;">
+                            &#9881;</div>
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 10px;">Runs fully
+                            offline</h4>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.65; margin-bottom: 0;">
+                            The Local Deterministic Engine needs no external service. External AI is optional, and
+                            timeouts or
+                            outages fall back gracefully without blocking your MRP work.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== FEATURES ============================== -->
+    <section class="oe_container" style="margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div class="text-center" style="text-align: center; margin-bottom: 28px;">
+                <span style="color: #0e7490; font-size: 16px; font-weight: 700; letter-spacing: 2px;">FEATURES</span>
+                <h2 style="color: #0f172a; font-size: 38px; font-weight: 800; margin-top: 8px;">Four manufacturing
+                    intelligence flows</h2>
+                <p style="color: #475569; font-size: 19px; max-width: 900px; margin: 10px auto 0 auto;">
+                    Start from a Manufacturing Order, from the planning menu, or let the daily briefing run on its own.
+                </p>
+            </div>
+            <div style="margin-bottom: 32px;">
+                <img src="feature_workflows.png" alt="The four manufacturing intelligence flows" class="img-fluid"
+                    style="max-width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid #e2e8f0; width: 100%;" />
+            </div>
+            <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 6px solid #0284c7; border-radius: 18px; padding: 30px;">
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 15px;"><span
+                                style="color: #0284c7;">01</span> &nbsp;MO readiness &amp; shortages</h4>
+                        <ul
+                            style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
+                            <li>Checks draft, confirmed and in-progress MOs per warehouse and date range.</li>
+                            <li>Explodes multi-level and phantom/kit BoMs without double-counting.</li>
+                            <li>Uses on-hand, free, reserved, incoming, outgoing and safety-stock quantities.</li>
+                            <li>Separates <strong>confirmed shortages</strong>, <strong>late supply</strong>,
+                                <strong>forecast deficits</strong> and <strong>safety-stock risks</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 6px solid #0d9488; border-radius: 18px; padding: 30px;">
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 15px;"><span
+                                style="color: #0d9488;">02</span> &nbsp;Route-aware replenishment</h4>
+                        <ul
+                            style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
+                            <li>Reads the real product, category and warehouse routes and stock rules.</li>
+                            <li>Explains MTO, MTS and MTS-else-MTO from your configuration.</li>
+                            <li>Suggests only configured options: Buy, Manufacture, Subcontract, Transfer or Manual
+                                Review.</li>
+                            <li>Prepares draft RFQs or draft MOs on click, with duplicate protection.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 6px solid #4f46e5; border-radius: 18px; padding: 30px;">
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 15px;"><span
+                                style="color: #4f46e5;">03</span> &nbsp;Capacity &amp; what-if scenarios</h4>
+                        <ul
+                            style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
+                            <li>Compares planned hours with calendars, leaves, efficiency, setup/cleanup and parallel
+                                capacity.</li>
+                            <li>Keeps <strong>hard constraints</strong> apart from <strong>heuristic warnings</strong>.
+                            </li>
+                            <li>Simulates other quantities, dates, priorities or work centers in read-only snapshots.
+                            </li>
+                            <li>Live MOs, work orders and reservations are never changed by a simulation.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 6px solid #7c3aed; border-radius: 18px; padding: 30px;">
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 15px;"><span
+                                style="color: #7c3aed;">04</span> &nbsp;Daily briefings &amp; alerts</h4>
+                        <ul
+                            style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
+                            <li>A daily briefing (or on demand) covering overdue MOs, shortages, late supply and
+                                overloaded work centers.</li>
+                            <li>Prioritized alerts with severity, a link to the source record and follow-up activities.
+                            </li>
+                            <li>Planner feedback (<em>Useful / Not Useful</em>) to track which suggestions help.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== HOW TO USE ============================== -->
+    <section class="oe_container" style="margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 28px; padding: 45px 35px;">
+                <div class="text-center" style="text-align: center; margin-bottom: 35px;">
+                    <span style="color: #0e7490; font-size: 16px; font-weight: 700; letter-spacing: 2px;">GETTING
+                        STARTED</span>
+                    <h2 style="color: #0f172a; font-size: 38px; font-weight: 800; margin-top: 8px;">How to use the app
+                    </h2>
+                    <p style="color: #475569; font-size: 19px; margin-bottom: 0;">From installation to your first
+                        analysis in a few minutes.</p>
+                </div>
+
+                <!-- Step 1 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        1</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Install the app</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        Go to <strong>Apps</strong>, search for <strong>MRP Intelligence Agent</strong>
+                                        and click <strong>Install</strong>.
+                                        Manufacturing, Inventory and Purchase are installed automatically if they are
+                                        missing.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        2</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Give access to your team</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        In <strong>Settings &rarr; Users</strong>, set <strong>MRP Intelligence</strong>
+                                        to <strong>User</strong> for planners,
+                                        <strong>Manager</strong> for planning leads, and <strong>AI
+                                            Administrator</strong> for whoever manages AI providers and audit logs.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        3</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Set your planning defaults</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        Open <strong>Settings &rarr; MRP Intelligence</strong> and choose the
+                                        <strong>Default Planning Horizon</strong> and the
+                                        <strong>Work Center Overload Threshold (%)</strong>. Leave <strong>Enable
+                                            External AI Explanations</strong> off to use the local engine only.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 4 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px dashed #94a3b8; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #64748b; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        4</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Optional: connect an external AI provider <span
+                                            style="font-size: 15px; font-weight: 600; color: #64748b; background-color: #f1f5f9; border-radius: 12px; padding: 2px 10px; margin-left: 8px;">AI
+                                            Administrator</span></h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        Go to <strong>MRP Intelligence &rarr; AI Governance &rarr; AI
+                                            Providers</strong>. Pick a <strong>Provider Type</strong>
+                                        (OpenAI-compatible endpoint, Anthropic, Google Gemini or the Local Deterministic
+                                        Engine), enter the endpoint, model and
+                                        credentials, and click <strong>Test Connection</strong>. Read the <strong>Data
+                                            Sharing Notice</strong> and tick the opt-in;
+                                        then select this provider as the <strong>Default AI Provider</strong> in
+                                        Settings and enable external AI explanations.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 5 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        5</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Run your first analysis</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">
+                                        Open <strong>Manufacturing &rarr; Planning &rarr; Run Intelligence
+                                            Analysis</strong> (also under
+                                        <strong>MRP Intelligence &rarr; Planning Intelligence &rarr; Run
+                                            Analysis</strong>). Choose the company, warehouse and date range,
+                                        optionally pick specific Manufacturing Orders, select a scope and click
+                                        <strong>Run Analysis</strong>:
+                                    </p>
+                                    <div>
+                                        <span
+                                            style="display: inline-block; background-color: #e0f2fe; color: #075985; font-size: 16px; font-weight: 600; padding: 5px 15px; border-radius: 18px; margin: 0 8px 8px 0;">MO
+                                            Readiness Analysis</span>
+                                        <span
+                                            style="display: inline-block; background-color: #ccfbf1; color: #115e59; font-size: 16px; font-weight: 600; padding: 5px 15px; border-radius: 18px; margin: 0 8px 8px 0;">Shortage
+                                            &amp; Replenishment Scan</span>
+                                        <span
+                                            style="display: inline-block; background-color: #e0e7ff; color: #3730a3; font-size: 16px; font-weight: 600; padding: 5px 15px; border-radius: 18px; margin: 0 8px 8px 0;">Work
+                                            Center Capacity &amp; Schedule Risk</span>
+                                        <span
+                                            style="display: inline-block; background-color: #ede9fe; color: #5b21b6; font-size: 16px; font-weight: 600; padding: 5px 15px; border-radius: 18px; margin: 0 8px 8px 0;">Daily
+                                            Production Intelligence Briefing</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 6 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        6</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Or check a single Manufacturing Order</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        Open any Manufacturing Order and click <strong>Analyze Readiness</strong>. The
+                                        <strong>AI Analyses</strong> smart button
+                                        on the order shows every analysis made for it.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 7 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        7</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Review shortages and act on recommendations</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        See the results in <strong>Analyses &amp; Briefings</strong> and
+                                        <strong>Shortage Exposure</strong>. In
+                                        <strong>Recommendations</strong>, <strong>Approve</strong> a suggestion, then
+                                        <strong>Prepare Draft RFQ</strong> or
+                                        <strong>Prepare Draft MO</strong> &mdash; or <strong>Dismiss</strong> it or
+                                        <strong>Mark Applied Manually</strong>.
+                                        Rate it <strong>Useful</strong> or <strong>Not Useful</strong> so you can see
+                                        what helps over time.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 8 -->
+                <div class="row"
+                    style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; margin-bottom: 20px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        8</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Try a what-if scenario</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        In <strong>What-If Scenarios</strong>, create a scenario with another quantity,
+                                        start date, priority or work center and click
+                                        <strong>Run Simulation</strong>. The result is a read-only snapshot: your live
+                                        orders are not touched.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 9 -->
+                <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                    <div class="col-12"
+                        style="flex: 1 1 100%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                        <div
+                            style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px 28px;">
+                            <div class="row align-items-center"
+                                style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px; align-items: center;">
+                                <div class="col-md-1 col-2"
+                                    style="flex: 0 0 80px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <div
+                                        style="width: 55px; height: 55px; line-height: 55px; text-align: center; border-radius: 50%; background-color: #0891b2; color: #ffffff; font-size: 22px; font-weight: 800;">
+                                        9</div>
+                                </div>
+                                <div class="col-md-11 col-10"
+                                    style="flex: 1 1 0%; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box;">
+                                    <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
+                                        Follow up on alerts every day</h4>
+                                    <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
+                                        The <strong>Daily Production Briefing</strong> runs automatically once a day and
+                                        fills <strong>Operational Alerts</strong>.
+                                        From an alert, <strong>Open Source Record</strong>, <strong>Schedule
+                                            Activity</strong> for a colleague, then
+                                        <strong>Resolve</strong> or <strong>Dismiss</strong> it. AI Administrators can
+                                        review every run in
+                                        <strong>AI Governance &rarr; Audit &amp; Run Logs</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECURITY & DATA ============================== -->
+    <section class="oe_container" style="margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div class="text-center" style="text-align: center; margin-bottom: 28px;">
+                <span style="color: #0e7490; font-size: 16px; font-weight: 700; letter-spacing: 2px;">SECURITY &amp;
+                    PRIVACY</span>
+                <h2 style="color: #0f172a; font-size: 38px; font-weight: 800; margin-top: 8px;">Governed AI, separate
+                    roles, auditable runs</h2>
+            </div>
+            <div style="margin-bottom: 30px;">
+                <img src="feature_governance.png" alt="AI governance and security" class="img-fluid"
+                    style="max-width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid #1e293b; width: 100%;" />
+            </div>
+            <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px;">
+                        <span
+                            style="display: inline-block; background-color: #e0f2fe; color: #075985; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 12px; margin-bottom: 12px;">USER</span>
+                        <p style="color: #334155; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">Runs analyses,
+                            reviews shortages and alerts, runs scenarios and prepares permitted draft RFQs/MOs.</p>
+                        <p style="color: #64748b; font-size: 16px; line-height: 1.5; margin-bottom: 0;">Cannot see
+                            provider secrets or change audit logs.</p>
+                    </div>
+                </div>
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px;">
+                        <span
+                            style="display: inline-block; background-color: #ede9fe; color: #5b21b6; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 12px; margin-bottom: 12px;">MANAGER</span>
+                        <p style="color: #334155; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">Sets planning
+                            horizons and capacity thresholds, reviews recommendations and inspects run logs.</p>
+                        <p style="color: #64748b; font-size: 16px; line-height: 1.5; margin-bottom: 0;">Audit logs stay
+                            read-only; multi-company rules always apply.</p>
+                    </div>
+                </div>
+                <div class="col-md-4"
+                    style="flex: 1 1 350px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px;">
+                        <span
+                            style="display: inline-block; background-color: #fef3c7; color: #92400e; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 12px; margin-bottom: 12px;">AI
+                            ADMINISTRATOR</span>
+                        <p style="color: #334155; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">Configures AI
+                            providers, credentials, retention and the external opt-in; views audit logs.</p>
+                        <p style="color: #64748b; font-size: 16px; line-height: 1.5; margin-bottom: 0;">This role alone
+                            gives no access to Manufacturing, Inventory or Purchase records.</p>
+                    </div>
+                </div>
+            </div>
+            <div
+                style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 6px solid #2563eb; border-radius: 15px; padding: 25px 28px; color: #1e3a8a; font-size: 18px; line-height: 1.65;">
+                <strong>External AI services &amp; data sharing.</strong>
+                External AI providers (OpenAI-compatible endpoints, Anthropic, Google Gemini) are
+                <strong>optional</strong> and are
+                third-party services with their own terms and costs. By default the app runs on the
+                <em>Local Deterministic Engine</em> with no data sent outside your database. Data is sent to an external
+                provider only after an
+                AI Administrator has read the in-app Data Sharing Notice and enabled the opt-in. Only structured
+                planning summaries are sent
+                (MO references, product names/codes, quantities, dates, route types and work-center load) &mdash; never
+                API keys or payment data.
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== FAQ ============================== -->
+    <section class="oe_container" style="margin-bottom: 50px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div class="text-center" style="text-align: center; margin-bottom: 28px;">
+                <span style="color: #0e7490; font-size: 16px; font-weight: 700; letter-spacing: 2px;">FAQ</span>
+                <h2 style="color: #0f172a; font-size: 38px; font-weight: 800; margin-top: 8px;">Good to know</h2>
+            </div>
+            <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 20px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px;">
+                        <h5 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 8px;">Do I need an
+                            AI subscription?</h5>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">No. Every
+                            analysis works with the built-in Local Deterministic Engine. An external provider only adds
+                            natural-language explanations.</p>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 20px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px;">
+                        <h5 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 8px;">Can it change
+                            my orders by itself?</h5>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">No. It only
+                            prepares <em>draft</em> RFQs and MOs when a user clicks, and what-if scenarios never touch
+                            live records.</p>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 20px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px;">
+                        <h5 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 8px;">Does it work
+                            with multiple companies?</h5>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">Yes. Analyses
+                            run per company and warehouse, and users only see data of the companies they are allowed to
+                            access.</p>
+                    </div>
+                </div>
+                <div class="col-md-6"
+                    style="flex: 1 1 475px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 20px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 18px; padding: 25px;">
+                        <h5 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 8px;">Community or
+                            Enterprise?</h5>
+                        <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">Both. It only
+                            depends on standard modules: Manufacturing, Inventory, Purchase, Resource and Discuss.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SPECS & SUPPORT ============================== -->
+    <section class="oe_container" style="margin-bottom: 25px;">
+        <div class="container"
+            style="margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; max-width: 1425px;">
+            <div class="row" style="display: flex; flex-wrap: wrap; margin-left: -11px; margin-right: -11px;">
+                <div class="col-md-7"
+                    style="flex: 1 1 525px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 30px;">
+                        <h4 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-bottom: 18px;">Technical
+                            details</h4>
+                        <table class="table table-sm"
+                            style="width: 100%; border-collapse: collapse; font-size: 18px; color: #334155; margin-bottom: 0;">
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 9px 8px; border-top: none; width: 40%;"><strong>Odoo
+                                            version</strong></td>
+                                    <td style="padding: 9px 8px; border-top: none;">19.0 (Community &amp; Enterprise)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><strong>Depends
+                                            on</strong></td>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><code>mrp</code>,
+                                        <code>stock</code>, <code>purchase_stock</code>, <code>resource</code>,
+                                        <code>mail</code></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;">
+                                        <strong>License</strong></td>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;">OPL-1</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><strong>Scheduled
+                                            actions</strong></td>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;">Daily Production
+                                        Briefing, Audit Log Retention Cleanup</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><strong>External
+                                            services</strong></td>
+                                    <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;">None required (AI
+                                        providers optional)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-5"
+                    style="flex: 1 1 400px; min-width: 0; padding-left: 11px; padding-right: 11px; box-sizing: border-box; margin-bottom: 22px;">
+                    <div
+                        style="height: 100%; box-sizing: border-box; background: linear-gradient(135deg, #0b1220 0%, #10233f 100%); border: 1px solid #1e3a5f; border-radius: 18px; padding: 30px; text-align: center;">
+                        <img src="icon.png" alt="MRP Intelligence Agent"
+                            style="width: 70px; height: 70px; border-radius: 15px; margin-bottom: 15px;" />
+                        <h4 style="color: #f8fafc; font-size: 22px; font-weight: 700; margin-bottom: 8px;">Need help?
+                        </h4>
+                        <p style="color: #cbd5e1; font-size: 18px; line-height: 1.6; margin-bottom: 18px;">
+                            Questions, bugs or ideas &mdash; I'm happy to help with installation and configuration.
+                        </p>
+                        <a href="mailto:rishitbhatt1809@gmail.com"
+                            style="display: inline-block; background-color: #22d3ee; color: #0b1220; font-size: 18px; font-weight: 700; padding: 12px 25px; border-radius: 30px; text-decoration: none;">rishitbhatt1809@gmail.com</a>
+                        <p style="color: #94a3b8; font-size: 16px; margin-top: 20px; margin-bottom: 0;">Developed and
+                            maintained by <strong style="color: #e2e8f0;">Rishit Bhatt</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>
