@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record model="res.groups.privilege" id="res_groups_privilege_mrp_intelligence">
+            <field name="name">MRP Intelligence</field>
+            <field name="sequence">6</field>
+            <field name="category_id" ref="base.module_category_supply_chain"/>
+        </record>
+
+        <!-- Planners, Inventory/Purchase Users, Work Center Supervisors -->
+        <record id="group_mrp_intel_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="sequence">10</field>
+            <field name="comment">Run readiness analyses, review shortages, run what-if simulations, and prepare permitted drafts.</field>
+            <field name="privilege_id" ref="res_groups_privilege_mrp_intelligence"/>
+            <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user')), (4, ref('stock.group_stock_user'))]"/>
+        </record>
+
+        <!-- Manufacturing Managers -->
+        <record id="group_mrp_intel_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="sequence">20</field>
+            <field name="comment">Configure planning thresholds, review recommendations, and inspect operational audit logs.</field>
+            <field name="privilege_id" ref="res_groups_privilege_mrp_intelligence"/>
+            <field name="implied_ids" eval="[(4, ref('group_mrp_intel_user')), (4, ref('mrp.group_mrp_manager'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- AI Administrator: intentionally isolated from MRP/Stock operational access -->
+        <record id="group_mrp_intel_admin" model="res.groups">
+            <field name="name">AI Administrator</field>
+            <field name="sequence">30</field>
+            <field name="comment">Configure AI providers, data-sharing opt-in, retention policies, and inspect AI run logs without granting manufacturing record access.</field>
+            <field name="privilege_id" ref="res_groups_privilege_mrp_intelligence"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+
+    <data noupdate="1">
+        <!-- Multi-company isolation rules -->
+        <record id="mrp_intel_analysis_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Analysis: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_analysis"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_analysis_line_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Analysis Line: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_analysis_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_shortage_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Shortage: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_shortage"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_recommendation_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Recommendation: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_recommendation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_scenario_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Scenario: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_scenario"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_alert_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Alert: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_alert"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrp_intel_provider_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Provider: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_provider"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="mrp_intel_run_log_company_rule" model="ir.rule">
+            <field name="name">MRP Intelligence Run Log: multi-company</field>
+            <field name="model_id" ref="model_mrp_intelligence_run_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>
