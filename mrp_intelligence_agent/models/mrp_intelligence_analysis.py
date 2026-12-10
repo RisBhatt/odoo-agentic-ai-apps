@@ -183,24 +183,84 @@ class MrpIntelligenceAnalysis(models.Model):
         earliest_date = moves[0].date if moves else False
         return earliest_date, len(moves)
 
-    def _get_configured_routes_and_mto(self, product, warehouse):
-        """Inspect actual configured Odoo routes and stock rules without inventing options."""
-        routes = product.route_ids | product.categ_id.total_route_ids | (warehouse.route_ids if warehouse else self.env['stock.route'])
-        rules = self.env['stock.rule'].search([
-            ('route_id', 'in', routes.ids),
+    def _get_replenishment_rules(self, product, warehouse, location, _depth=0):
+        """Return (routes, rules) that would actually replenish ``location``.
+
+        Mirrors stock.rule._get_rule(): walk from the location up its parents
+        and, at each level, look at rules delivering *into* that location,
+        product/category routes first and warehouse routes only as fallback.
+        Rules for other flows (e.g. Stock -> Customers deliveries, MTO delivery
+        rules) are therefore never mistaken for component replenishment.
+        Internal steps of the same warehouse (e.g. Input -> Stock in multi-step
+        receptions) are followed to the rule that actually brings goods in.
+        """
+        Rule = self.env['stock.rule']
+        Route = self.env['stock.route']
+        if not location or _depth > 5:
+            return Route, Rule
+        product_routes = product.route_ids | product.categ_id.total_route_ids
+        wh_routes = warehouse.route_ids if warehouse else Route
+        base_domain = [
+            ('action', 'in', ('pull', 'pull_push', 'buy', 'manufacture')),
             ('company_id', 'in', [self.company_id.id, False]),
-            '|', ('warehouse_id', '=', False), ('warehouse_id', '=', warehouse.id if warehouse else False),
-        ])
-        procure_methods = set(rules.mapped('procure_method'))
-        if 'make_to_order' in procure_methods:
-            mto_context = 'Make To Order (MTO) rule configured'
-        elif 'mts_else_mto' in procure_methods:
-            mto_context = 'MTS else MTO hybrid rule configured'
-        elif 'make_to_stock' in procure_methods:
-            mto_context = 'Make To Stock (MTS) rule configured'
+        ]
+        if warehouse:
+            base_domain += ['|', ('warehouse_id', '=', False), ('warehouse_id', '=', warehouse.id)]
+        wh_view = warehouse.view_location_id if warehouse else self.env['stock.location']
+
+        loc = location
+        while loc:
+            for routes in (product_routes, wh_routes):
+                if not routes:
+                    continue
+                rules = Rule.search(base_domain + [
+                    ('route_id', 'in', routes.ids),
+                    ('location_dest_id', '=', loc.id),
+                ])
+                if not rules:
+                    continue
+                used_routes, final_rules = rules.route_id, Rule
+                for rule in rules:
+                    src = rule.location_src_id
+                    internal_step = (
+                        rule.action in ('pull', 'pull_push') and src and wh_view
+                        and src.parent_path.startswith(wh_view.parent_path)
+                    )
+                    if internal_step:
+                        sub_routes, sub_rules = self._get_replenishment_rules(product, warehouse, src, _depth + 1)
+                        used_routes |= sub_routes
+                        final_rules |= sub_rules
+                    else:
+                        final_rules |= rule
+                return used_routes, final_rules
+            loc = loc.location_id
+        return Route, Rule
+
+    def _get_procurement_context(self, product, rules, source_moves, safety_stock):
+        """Describe how component demand is procured (MTO / MTS / hybrid).
+
+        Confirmed MOs: taken from the raw moves' procure method, which is what
+        Odoo will actually do. Draft MOs: inferred from the routes explicitly
+        assigned to the product (e.g. 'Replenish on Order (MTO)').
+        """
+        methods = set(source_moves.mapped('procure_method'))
+        if not methods:
+            explicit_routes = product.route_ids | product.categ_id.total_route_ids
+            methods = set(self.env['stock.rule'].search([
+                ('route_id', 'in', explicit_routes.ids),
+                ('company_id', 'in', [self.company_id.id, False]),
+            ]).mapped('procure_method'))
+        if 'make_to_order' in methods:
+            context = 'Make To Order (MTO): demand triggers its own replenishment'
+        elif 'mts_else_mto' in methods:
+            context = 'MTS else MTO: taken from stock, ordered when stock is insufficient'
         else:
-            mto_context = 'No active procurement rule matched for this warehouse'
-        return routes, rules, mto_context
+            context = 'Make To Stock (MTS): taken from stock'
+            if safety_stock > 0.0:
+                context += ', replenished by reordering rule'
+            elif not rules:
+                context += ', no replenishment rule configured'
+        return context
 
     def _evaluate_shortages_and_recommendations(self, mos):
         """Compute deterministic component shortages and route-grounded replenishment options."""
@@ -288,7 +348,10 @@ class MrpIntelligenceAnalysis(models.Model):
                 shortage_type = 'safety_stock'
                 shortage_qty = safety_stock - effective_forecast
 
-            routes, rules, mto_context = self._get_configured_routes_and_mto(product, wh)
+            routes, rules = self._get_replenishment_rules(product, wh, loc)
+            mto_context = self._get_procurement_context(
+                product, rules, self.env['stock.move'].browse(bucket['source_move_ids']), safety_stock,
+            )
 
             if shortage_type and not float_is_zero(shortage_qty, precision_rounding=product.uom_id.rounding):
                 shortage_rec = Shortage.create({
@@ -331,40 +394,42 @@ class MrpIntelligenceAnalysis(models.Model):
         actions = set(rules.mapped('action'))
         created_any = False
 
+        blocked_notes = []
+
         if 'buy' in actions:
             sellers = product.seller_ids.filtered(lambda s: not s.company_id or s.company_id == self.company_id)
             best_seller = sellers[:1]
-            lead_days = best_seller.delay if best_seller else 0
-            rec_vals = {
-                'analysis_id': self.id,
-                'company_id': self.company_id.id,
-                'shortage_id': shortage.id,
-                'product_id': product.id,
-                'warehouse_id': warehouse.id if warehouse else False,
-                'category': 'replenishment',
-                'option_type': 'buy',
-                'proposed_qty': shortage.shortage_qty,
-                'expected_lead_days': lead_days,
-                'partner_id': best_seller.partner_id.id if best_seller else False,
-                'score': 90 if best_seller else 65,
-                'explanation': (
-                    f"Configured Buy rule found ({mto_context}). "
-                    + (
-                        f"Primary vendor {best_seller.partner_id.display_name} with {lead_days} day(s) lead time."
-                        if best_seller
-                        else "No vendor pricelist configured on product; planner review required before creating RFQ."
-                    )
-                ),
-                'evidence_refs': f"product.product:{product.id},shortage:{shortage.id}",
-                'proposed_values': json.dumps({
+            if not best_seller:
+                blocked_notes.append(
+                    "a Buy rule applies but no vendor is configured on the product (Odoo cannot create the RFQ)"
+                )
+            else:
+                lead_days = best_seller.delay
+                Recommendation.create({
+                    'analysis_id': self.id,
+                    'company_id': self.company_id.id,
+                    'shortage_id': shortage.id,
                     'product_id': product.id,
-                    'qty': shortage.shortage_qty,
-                    'partner_id': best_seller.partner_id.id if best_seller else False,
                     'warehouse_id': warehouse.id if warehouse else False,
-                }),
-            }
-            Recommendation.create(rec_vals)
-            created_any = True
+                    'category': 'replenishment',
+                    'option_type': 'buy',
+                    'proposed_qty': shortage.shortage_qty,
+                    'expected_lead_days': lead_days,
+                    'partner_id': best_seller.partner_id.id,
+                    'score': 90,
+                    'explanation': (
+                        f"Buy rule applies ({mto_context}). Primary vendor "
+                        f"{best_seller.partner_id.display_name} with {lead_days} day(s) lead time."
+                    ),
+                    'evidence_refs': f"product.product:{product.id},shortage:{shortage.id}",
+                    'proposed_values': json.dumps({
+                        'product_id': product.id,
+                        'qty': shortage.shortage_qty,
+                        'partner_id': best_seller.partner_id.id,
+                        'warehouse_id': warehouse.id if warehouse else False,
+                    }),
+                })
+                created_any = True
 
         if 'manufacture' in actions:
             bom = self.env['mrp.bom']._bom_find(product, company_id=self.company_id.id)[product]
@@ -379,11 +444,11 @@ class MrpIntelligenceAnalysis(models.Model):
                     'category': 'replenishment',
                     'option_type': opt_type,
                     'proposed_qty': shortage.shortage_qty,
-                    'expected_lead_days': int(product.produce_delay or 0),
+                    'expected_lead_days': int(bom.produce_delay or 0),
                     'bom_id': bom.id,
                     'score': 85,
                     'explanation': (
-                        f"Configured Manufacture rule and active BoM ({bom.display_name}, type={bom.type}) found ({mto_context})."
+                        f"Manufacture rule applies and active BoM ({bom.display_name}, type={bom.type}) found ({mto_context})."
                     ),
                     'evidence_refs': f"mrp.bom:{bom.id},shortage:{shortage.id}",
                     'proposed_values': json.dumps({
@@ -394,9 +459,11 @@ class MrpIntelligenceAnalysis(models.Model):
                     }),
                 })
                 created_any = True
+            else:
+                blocked_notes.append("a Manufacture rule applies but no active BoM exists for the product")
 
-        if 'pull' in actions or 'push' in actions:
-            transfer_rules = rules.filtered(lambda r: r.action in ('pull', 'push') and r.location_src_id)
+        if 'pull' in actions or 'pull_push' in actions:
+            transfer_rules = rules.filtered(lambda r: r.action in ('pull', 'pull_push') and r.location_src_id)
             if transfer_rules:
                 rule = transfer_rules[:1]
                 Recommendation.create({
@@ -411,7 +478,7 @@ class MrpIntelligenceAnalysis(models.Model):
                     'expected_lead_days': int(rule.delay or 0),
                     'score': 75,
                     'explanation': (
-                        f"Configured internal transfer rule '{rule.name}' from {rule.location_src_id.display_name} "
+                        f"Resupply rule '{rule.name}' from {rule.location_src_id.display_name} "
                         f"to {rule.location_dest_id.display_name} ({mto_context})."
                     ),
                     'evidence_refs': f"stock.rule:{rule.id},shortage:{shortage.id}",
@@ -431,8 +498,9 @@ class MrpIntelligenceAnalysis(models.Model):
                 'proposed_qty': shortage.shortage_qty,
                 'score': 50,
                 'explanation': (
-                    f"No automated Buy/Manufacture/Transfer rule with master data matched for {product.display_name} "
-                    f"({mto_context}). Manual planner review required."
+                    f"No executable replenishment option for {product.display_name} ({mto_context}): "
+                    + ("; ".join(blocked_notes) if blocked_notes else "no Buy, Manufacture or resupply rule replenishes this location")
+                    + ". Manual planner review required."
                 ),
                 'evidence_refs': f"product.product:{product.id},shortage:{shortage.id}",
             })
@@ -540,6 +608,78 @@ class MrpIntelligenceAnalysis(models.Model):
             self.assumptions_note = '\n'.join(assumptions)
         return overloaded_summary
 
+    @staticmethod
+    def _recommendation_key(rec):
+        return (rec.product_id.id, rec.option_type, rec.warehouse_id.id)
+
+    @staticmethod
+    def _alert_key(alert):
+        return (alert.category, alert.res_model, alert.res_id)
+
+    def _split_planner_work(self):
+        """Return (recommendations, alerts) of this analysis that carry planner work."""
+        self.ensure_one()
+        analysis = self.sudo()
+        kept_recs = analysis.recommendation_ids.filtered(
+            lambda r: r.state != 'pending' or r.feedback_rating or r.actual_outcome
+            or r.draft_purchase_id or r.draft_production_id
+        )
+        kept_alerts = analysis.alert_ids.filtered(
+            lambda a: a.state != 'open' or a.resolution_note or a.activity_ids
+        )
+        return kept_recs, kept_alerts
+
+    def _merge_planner_work(self, kept_recs, kept_alerts):
+        """Merge freshly generated outputs with records the planner already handled.
+
+        A kept record wins over a fresh duplicate (same product/option/warehouse
+        for recommendations, same category/record for alerts): the fresh one is
+        dropped and the kept one takes over the freshly computed facts
+        (shortage link, rationale, score, quantities unless already drafted;
+        alert title, details, severity, due date), while status, reviewer,
+        feedback, notes, drafts and activities are preserved.
+        """
+        self.ensure_one()
+        analysis = self.sudo()
+        kept_recs = kept_recs.exists()
+        kept_alerts = kept_alerts.exists()
+
+        rec_by_key = {self._recommendation_key(r): r for r in kept_recs}
+        duplicate_recs = self.env['mrp.intelligence.recommendation']
+        for fresh in analysis.recommendation_ids - kept_recs:
+            kept = rec_by_key.get(self._recommendation_key(fresh))
+            if kept:
+                refreshed = {
+                    'shortage_id': fresh.shortage_id.id,
+                    'explanation': fresh.explanation,
+                    'score': fresh.score,
+                    'expected_lead_days': fresh.expected_lead_days,
+                    'evidence_refs': fresh.evidence_refs,
+                }
+                # Quantities already turned into a draft stay as the planner left them.
+                if not (kept.draft_purchase_id or kept.draft_production_id):
+                    refreshed.update({
+                        'proposed_qty': fresh.proposed_qty,
+                        'proposed_values': fresh.proposed_values,
+                    })
+                kept.write(refreshed)
+                duplicate_recs |= fresh
+        duplicate_recs.sudo().unlink()
+
+        alert_by_key = {self._alert_key(a): a for a in kept_alerts}
+        duplicate_alerts = self.env['mrp.intelligence.alert']
+        for fresh in analysis.alert_ids - kept_alerts:
+            kept = alert_by_key.get(self._alert_key(fresh))
+            if kept:
+                kept.write({
+                    'title': fresh.title,
+                    'description': fresh.description,
+                    'severity': fresh.severity,
+                    'due_date': fresh.due_date,
+                })
+                duplicate_alerts |= fresh
+        duplicate_alerts.sudo().unlink()
+
     def action_run_analysis(self):
         """Execute deterministic analysis first, then optional AI explanation without blocking workflow."""
         if not self.env.user.has_group('mrp_intelligence_agent.group_mrp_intel_user'):
@@ -557,11 +697,19 @@ class MrpIntelligenceAnalysis(models.Model):
                 'run_timestamp': fields.Datetime.now(),
                 'error_message': False,
             })
-            # Clear prior generated outputs on re-run
-            analysis.line_ids.unlink()
-            analysis.shortage_ids.unlink()
-            analysis.recommendation_ids.unlink()
-            analysis.alert_ids.unlink()
+            # Clear prior generated outputs on re-run. Users have no unlink
+            # right on these records (they must not delete findings by hand),
+            # so the engine replaces its own outputs with elevated rights once
+            # the write access on the analysis itself has been verified above.
+            # Records a planner has already worked on (reviewed recommendations,
+            # drafts, feedback, handled alerts, scheduled activities) are kept
+            # and merged with the fresh results instead of being thrown away.
+            generated = analysis.sudo()
+            kept_recs, kept_alerts = analysis._split_planner_work()
+            generated.line_ids.unlink()
+            generated.shortage_ids.unlink()
+            (generated.recommendation_ids - kept_recs).unlink()
+            (generated.alert_ids - kept_alerts).unlink()
 
             mos = analysis._get_target_productions()
             _shortages, mo_shortage_map = analysis._evaluate_shortages_and_recommendations(mos)
@@ -574,11 +722,14 @@ class MrpIntelligenceAnalysis(models.Model):
                 shortages_for_mo = mo_shortage_map.get(mo.id, [])
                 is_overdue = bool(mo.date_deadline and mo.date_deadline < now and mo.state not in ('done', 'cancel'))
                 has_confirmed_shortage = any(s.shortage_type == 'confirmed' for s in shortages_for_mo)
+                # Without BoM and component moves, material readiness cannot be verified:
+                # never report such an MO as ready.
+                missing_master_data = not mo.bom_id and not mo.move_raw_ids
 
                 if has_confirmed_shortage:
                     readiness_state = 'blocked'
                     risk_level = 'critical'
-                elif shortages_for_mo or is_overdue:
+                elif shortages_for_mo or is_overdue or missing_master_data:
                     readiness_state = 'at_risk'
                     risk_level = 'high' if is_overdue else 'medium'
                 else:
@@ -602,8 +753,8 @@ class MrpIntelligenceAnalysis(models.Model):
                         'due_date': fields.Date.context_today(analysis),
                         'assigned_to': mo.user_id.id or self.env.user.id,
                     })
-                if not mo.bom_id and not mo.move_raw_ids:
-                    reasons.append(_('Missing BoM and raw component moves.'))
+                if missing_master_data:
+                    reasons.append(_('Missing BoM and raw component moves: material readiness cannot be verified.'))
                     Alert.create({
                         'analysis_id': analysis.id,
                         'company_id': analysis.company_id.id,
@@ -648,6 +799,8 @@ class MrpIntelligenceAnalysis(models.Model):
             overloaded = []
             if analysis.scope in ('capacity_risk', 'daily_briefing', 'mo_readiness'):
                 overloaded = analysis._evaluate_workcenter_capacity(mos)
+
+            analysis._merge_planner_work(kept_recs, kept_alerts)
 
             det_summary = (
                 f"Analyzed {len(mos)} MO(s) in {analysis.company_id.display_name}: "
