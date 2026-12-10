@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_mrp_intelligence_root"
+              name="MRP Intelligence"
+              groups="mrp_intelligence_agent.group_mrp_intel_user,mrp_intelligence_agent.group_mrp_intel_manager,mrp_intelligence_agent.group_mrp_intel_admin"
+              web_icon="mrp_intelligence_agent,static/description/icon.png"
+              sequence="57">
+
+        <menuitem id="menu_mrp_intel_operations"
+                  name="Planning Intelligence"
+                  groups="mrp_intelligence_agent.group_mrp_intel_user"
+                  sequence="10">
+            <menuitem id="menu_mrp_intel_run_wizard"
+                      name="Run Analysis"
+                      action="action_mrp_intelligence_analysis_wizard"
+                      sequence="5"/>
+            <menuitem id="menu_mrp_intel_analyses"
+                      name="Analyses &amp; Briefings"
+                      action="action_mrp_intelligence_analysis"
+                      sequence="10"/>
+            <menuitem id="menu_mrp_intel_shortages"
+                      name="Shortage Exposure"
+                      action="action_mrp_intelligence_shortage"
+                      sequence="20"/>
+            <menuitem id="menu_mrp_intel_recommendations"
+                      name="Recommendations"
+                      action="action_mrp_intelligence_recommendation"
+                      sequence="30"/>
+            <menuitem id="menu_mrp_intel_scenarios"
+                      name="What-If Scenarios"
+                      action="action_mrp_intelligence_scenario"
+                      sequence="40"/>
+            <menuitem id="menu_mrp_intel_alerts"
+                      name="Operational Alerts"
+                      action="action_mrp_intelligence_alert"
+                      sequence="50"/>
+        </menuitem>
+
+        <menuitem id="menu_mrp_intel_governance"
+                  name="AI Governance"
+                  groups="mrp_intelligence_agent.group_mrp_intel_admin,mrp_intelligence_agent.group_mrp_intel_manager"
+                  sequence="90">
+            <menuitem id="menu_mrp_intel_providers"
+                      name="AI Providers"
+                      action="action_mrp_intelligence_provider"
+                      sequence="10"/>
+            <menuitem id="menu_mrp_intel_run_logs"
+                      name="Audit &amp; Run Logs"
+                      action="action_mrp_intelligence_run_log"
+                      sequence="20"/>
+        </menuitem>
+    </menuitem>
+
+    <!-- Contextual shortcut inside standard Manufacturing Planning menu -->
+    <menuitem id="menu_mrp_planning_intelligence_shortcut"
+              name="Run Intelligence Analysis"
+              parent="mrp.mrp_planning_menu_root"
+              action="action_mrp_intelligence_analysis_wizard"
+              groups="mrp_intelligence_agent.group_mrp_intel_user"
+              sequence="50"/>
+</odoo>
