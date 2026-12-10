@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_intelligence_analysis_wizard_form" model="ir.ui.view">
+        <field name="name">mrp.intelligence.analysis.wizard.form</field>
+        <field name="model">mrp.intelligence.analysis.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Run Manufacturing Intelligence Analysis">
+                <group>
+                    <group>
+                        <field name="scope"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="warehouse_id"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <group string="Target Manufacturing Orders (Optional)">
+                    <field name="production_ids" nolabel="1" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_launch" string="Run Analysis" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_analysis_wizard" model="ir.actions.act_window">
+        <field name="name">Run MRP Intelligence</field>
+        <field name="res_model">mrp.intelligence.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Manufacturing Orders list > Action > Run Intelligence Analysis (pre-fills the selected MOs) -->
+    <record id="action_mrp_intelligence_analysis_wizard_from_mo" model="ir.actions.act_window">
+        <field name="name">Run Intelligence Analysis</field>
+        <field name="res_model">mrp.intelligence.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('mrp_intelligence_agent.group_mrp_intel_user'))]"/>
+    </record>
+</odoo>

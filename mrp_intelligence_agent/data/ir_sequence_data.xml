@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_mrp_intelligence_analysis" model="ir.sequence">
+            <field name="name">MRP Intelligence Analysis</field>
+            <field name="code">mrp.intelligence.analysis</field>
+            <field name="prefix">MIA/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_mrp_intelligence_scenario" model="ir.sequence">
+            <field name="name">MRP Intelligence Scenario</field>
+            <field name="code">mrp.intelligence.scenario</field>
+            <field name="prefix">MIS/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_mrp_intelligence_alert" model="ir.sequence">
+            <field name="name">MRP Intelligence Alert</field>
+            <field name="code">mrp.intelligence.alert</field>
+            <field name="prefix">MAL/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_mrp_intelligence_run_log" model="ir.sequence">
+            <field name="name">MRP Intelligence Run Log</field>
+            <field name="code">mrp.intelligence.run.log</field>
+            <field name="prefix">MRL/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

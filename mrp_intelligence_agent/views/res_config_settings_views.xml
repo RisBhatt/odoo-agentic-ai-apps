@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_mrp_intel" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mrp.intelligence</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="36"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="MRP Intelligence" string="MRP Intelligence" name="mrp_intelligence_agent" groups="mrp_intelligence_agent.group_mrp_intel_manager,mrp_intelligence_agent.group_mrp_intel_admin">
+                    <block title="AI Governance &amp; Safety" name="mrp_intel_ai_governance_container">
+                        <setting id="mrp_intel_ai_enabled_setting"
+                                 string="Enable External AI Explanations"
+                                 help="When disabled, all deterministic readiness, shortage, route, and capacity calculations still run without external AI calls.">
+                            <field name="mrp_intel_ai_enabled"/>
+                        </setting>
+                        <setting id="mrp_intel_default_provider_setting"
+                                 string="Default AI Provider"
+                                 help="Provider adapter used for natural-language explanations and prioritization (requires administrator opt-in on external providers).">
+                            <field name="mrp_intel_default_provider_id"/>
+                        </setting>
+                    </block>
+                    <block title="Planning Thresholds" name="mrp_intel_planning_thresholds_container" groups="mrp_intelligence_agent.group_mrp_intel_manager">
+                        <setting id="mrp_intel_horizon_setting"
+                                 string="Default Planning Horizon"
+                                 help="Default number of days analyzed from the current date for briefings and MO scans.">
+                            <field name="mrp_intel_default_horizon_days"/>
+                        </setting>
+                        <setting id="mrp_intel_overload_setting"
+                                 string="Work Center Overload Threshold (%)"
+                                 help="Utilization percentage above which a work center is flagged as overloaded.">
+                            <field name="mrp_intel_capacity_overload_pct"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

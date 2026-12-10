@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_intelligence_recommendation_list" model="ir.ui.view">
+        <field name="name">mrp.intelligence.recommendation.list</field>
+        <field name="model">mrp.intelligence.recommendation</field>
+        <field name="arch" type="xml">
+            <list string="Replenishment &amp; Planning Recommendations" create="0"
+                  decoration-success="state in ('approved', 'draft_created')"
+                  decoration-muted="state == 'rejected'">
+                <field name="analysis_id"/>
+                <field name="product_id"/>
+                <field name="category"/>
+                <field name="option_type" widget="badge"/>
+                <field name="proposed_qty"/>
+                <field name="expected_lead_days"/>
+                <field name="partner_id"/>
+                <field name="score"/>
+                <field name="state" widget="badge"/>
+                <field name="feedback_rating" widget="badge"/>
+                <field name="reviewer_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_recommendation_form" model="ir.ui.view">
+        <field name="name">mrp.intelligence.recommendation.form</field>
+        <field name="model">mrp.intelligence.recommendation</field>
+        <field name="arch" type="xml">
+            <form string="Recommendation Review" create="0">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_create_draft_rfq" string="Prepare Draft RFQ" type="object" class="btn-primary"
+                            groups="purchase.group_purchase_user"
+                            invisible="option_type != 'buy' or draft_purchase_id"/>
+                    <button name="action_create_draft_mo" string="Prepare Draft MO" type="object" class="btn-primary"
+                            groups="mrp.group_mrp_user"
+                            invisible="option_type != 'manufacture' or draft_production_id"/>
+                    <button name="action_reject" string="Dismiss" type="object" invisible="state in ('rejected', 'draft_created')"/>
+                    <button name="action_mark_useful" string="Useful" type="object" invisible="feedback_rating == 'useful'"/>
+                    <button name="action_mark_not_useful" string="Not Useful" type="object" invisible="feedback_rating == 'not_useful'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,draft_created"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="analysis_id" readonly="1"/>
+                            <field name="shortage_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="category" readonly="1"/>
+                            <field name="option_type" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="proposed_qty"/>
+                            <field name="expected_lead_days"/>
+                            <field name="partner_id"/>
+                            <field name="bom_id"/>
+                            <field name="score"/>
+                            <field name="draft_purchase_id" readonly="1" invisible="not draft_purchase_id"/>
+                            <field name="draft_production_id" readonly="1" invisible="not draft_production_id"/>
+                        </group>
+                    </group>
+                    <group string="Explainable Rationale &amp; Evidence">
+                        <field name="evidence_refs" readonly="1"/>
+                        <field name="explanation" readonly="1"/>
+                    </group>
+                    <group string="Outcome Evaluation &amp; Feedback">
+                        <field name="feedback_rating"/>
+                        <field name="actual_outcome"/>
+                        <field name="reviewer_id" readonly="1"/>
+                        <field name="reviewed_at" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_recommendation_search" model="ir.ui.view">
+        <field name="name">mrp.intelligence.recommendation.search</field>
+        <field name="model">mrp.intelligence.recommendation</field>
+        <field name="arch" type="xml">
+            <search string="Search Recommendations">
+                <field name="product_id"/>
+                <field name="analysis_id"/>
+                <field name="partner_id"/>
+                <filter string="Pending Review" name="pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Draft Created" name="draft_created" domain="[('state', '=', 'draft_created')]"/>
+                <filter string="Useful" name="useful" domain="[('feedback_rating', '=', 'useful')]"/>
+                <group>
+                    <filter string="Option Type" name="group_option" context="{'group_by': 'option_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Feedback" name="group_feedback" context="{'group_by': 'feedback_rating'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_recommendation" model="ir.actions.act_window">
+        <field name="name">Recommendations</field>
+        <field name="res_model">mrp.intelligence.recommendation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

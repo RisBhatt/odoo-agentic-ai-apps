@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_intelligence_provider_list" model="ir.ui.view">
+        <field name="name">mrp.intelligence.provider.list</field>
+        <field name="model">mrp.intelligence.provider</field>
+        <field name="arch" type="xml">
+            <list string="AI Provider Configurations">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_type"/>
+                <field name="model_identifier"/>
+                <field name="data_sharing_opt_in"/>
+                <field name="has_credentials"/>
+                <field name="retention_days"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_provider_form" model="ir.ui.view">
+        <field name="name">mrp.intelligence.provider.form</field>
+        <field name="model">mrp.intelligence.provider</field>
+        <field name="arch" type="xml">
+            <form string="AI Provider Configuration">
+                <header>
+                    <button name="action_test_connection" string="Test Connection" type="object" class="btn-primary" groups="mrp_intelligence_agent.group_mrp_intel_admin"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Local Deterministic / Production OpenAI"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Provider &amp; Model">
+                            <field name="provider_type"/>
+                            <field name="model_identifier"/>
+                            <field name="endpoint_url" invisible="provider_type == 'local_rule'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Server-Side Credentials &amp; Limits" groups="mrp_intelligence_agent.group_mrp_intel_admin">
+                            <field name="secret_env_var" invisible="provider_type == 'local_rule'"/>
+                            <field name="api_key" password="True" invisible="provider_type == 'local_rule'"/>
+                            <field name="has_credentials" readonly="1"/>
+                            <field name="timeout_seconds"/>
+                            <field name="max_retries"/>
+                            <field name="max_tokens"/>
+                            <field name="temperature"/>
+                            <field name="cost_per_1k_tokens"/>
+                        </group>
+                    </group>
+                    <group string="Tool Capabilities &amp; Retention">
+                        <group>
+                            <field name="enable_read_tools"/>
+                            <field name="enable_draft_tools"/>
+                            <field name="retention_days"/>
+                        </group>
+                        <group>
+                            <field name="data_sharing_opt_in" invisible="provider_type == 'local_rule'"/>
+                        </group>
+                    </group>
+                    <group string="External Data Sharing Notice" invisible="provider_type == 'local_rule'">
+                        <field name="data_sharing_notice" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_provider" model="ir.actions.act_window">
+        <field name="name">AI Provider Configurations</field>
+        <field name="res_model">mrp.intelligence.provider</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,26 @@
+id,name,model_id,group_id/id,operation,domain
+access_mrp_intel_analysis_user,mrp.intelligence.analysis.user,mrp.intelligence.analysis,group_mrp_intel_user,cru,
+access_mrp_intel_analysis_manager,mrp.intelligence.analysis.manager,mrp.intelligence.analysis,group_mrp_intel_manager,crud,
+access_mrp_intel_analysis_line_user,mrp.intelligence.analysis.line.user,mrp.intelligence.analysis.line,group_mrp_intel_user,cru,
+access_mrp_intel_analysis_line_manager,mrp.intelligence.analysis.line.manager,mrp.intelligence.analysis.line,group_mrp_intel_manager,crud,
+access_mrp_intel_shortage_user,mrp.intelligence.shortage.user,mrp.intelligence.shortage,group_mrp_intel_user,cru,
+access_mrp_intel_shortage_manager,mrp.intelligence.shortage.manager,mrp.intelligence.shortage,group_mrp_intel_manager,crud,
+access_mrp_intel_recommendation_user,mrp.intelligence.recommendation.user,mrp.intelligence.recommendation,group_mrp_intel_user,cru,
+access_mrp_intel_recommendation_manager,mrp.intelligence.recommendation.manager,mrp.intelligence.recommendation,group_mrp_intel_manager,crud,
+access_mrp_intel_scenario_user,mrp.intelligence.scenario.user,mrp.intelligence.scenario,group_mrp_intel_user,crud,
+access_mrp_intel_scenario_manager,mrp.intelligence.scenario.manager,mrp.intelligence.scenario,group_mrp_intel_manager,crud,
+access_mrp_intel_alert_user,mrp.intelligence.alert.user,mrp.intelligence.alert,group_mrp_intel_user,cru,
+access_mrp_intel_alert_manager,mrp.intelligence.alert.manager,mrp.intelligence.alert,group_mrp_intel_manager,crud,
+access_mrp_intel_provider_manager,mrp.intelligence.provider.manager,mrp.intelligence.provider,group_mrp_intel_manager,r,
+access_mrp_intel_provider_admin,mrp.intelligence.provider.admin,mrp.intelligence.provider,group_mrp_intel_admin,crud,
+access_mrp_intel_run_log_manager,mrp.intelligence.run.log.manager,mrp.intelligence.run.log,group_mrp_intel_manager,r,
+access_mrp_intel_run_log_admin,mrp.intelligence.run.log.admin,mrp.intelligence.run.log,group_mrp_intel_admin,r,
+access_mrp_intel_analysis_wizard_user,mrp.intelligence.analysis.wizard.user,mrp.intelligence.analysis.wizard,group_mrp_intel_user,crud,
+mrp_intel_analysis_company_rule,MRP Intelligence analysis: multi-company,mrp.intelligence.analysis,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_analysis_line_company_rule,MRP Intelligence analysis.line: multi-company,mrp.intelligence.analysis.line,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_shortage_company_rule,MRP Intelligence shortage: multi-company,mrp.intelligence.shortage,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_recommendation_company_rule,MRP Intelligence recommendation: multi-company,mrp.intelligence.recommendation,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_scenario_company_rule,MRP Intelligence scenario: multi-company,mrp.intelligence.scenario,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_alert_company_rule,MRP Intelligence alert: multi-company,mrp.intelligence.alert,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_run_log_company_rule,MRP Intelligence run.log: multi-company,mrp.intelligence.run.log,,crud,"[('company_id', 'in', company_ids)]"
+mrp_intel_provider_company_rule,MRP Intelligence provider: multi-company,mrp.intelligence.provider,,crud,"[('company_id', 'in', company_ids + [False])]"

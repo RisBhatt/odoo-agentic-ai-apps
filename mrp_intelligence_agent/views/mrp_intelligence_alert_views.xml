@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_intelligence_alert_list" model="ir.ui.view">
+        <field name="name">mrp.intelligence.alert.list</field>
+        <field name="model">mrp.intelligence.alert</field>
+        <field name="arch" type="xml">
+            <list string="Operational Alerts" create="0"
+                  decoration-danger="severity == 'critical' and state not in ('resolved', 'dismissed')"
+                  decoration-warning="severity == 'high' and state not in ('resolved', 'dismissed')"
+                  decoration-muted="state in ('resolved', 'dismissed')">
+                <field name="name"/>
+                <field name="category"/>
+                <field name="severity" widget="badge"/>
+                <field name="title"/>
+                <field name="due_date"/>
+                <field name="assigned_to" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"/>
+                <field name="analysis_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_alert_kanban" model="ir.ui.view">
+        <field name="name">mrp.intelligence.alert.kanban</field>
+        <field name="model">mrp.intelligence.alert</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="severity"/>
+                <field name="category"/>
+                <field name="due_date"/>
+                <field name="assigned_to"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb-1">
+                                <strong class="o_kanban_record_title"><field name="title"/></strong>
+                                <field name="severity" widget="badge"/>
+                            </div>
+                            <div class="text-muted small">
+                                <field name="name"/> • <field name="category"/>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-2">
+                                <field name="due_date"/>
+                                <field name="assigned_to" widget="many2one_avatar_user"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_alert_form" model="ir.ui.view">
+        <field name="name">mrp.intelligence.alert.form</field>
+        <field name="model">mrp.intelligence.alert</field>
+        <field name="arch" type="xml">
+            <form string="Operational Alert" create="0">
+                <header>
+                    <button name="action_start" string="Start Work" type="object" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_resolve" string="Resolve" type="object" class="btn-primary" invisible="state in ('resolved', 'dismissed')"/>
+                    <button name="action_schedule_activity" string="Schedule Activity" type="object"/>
+                    <button name="action_open_affected_record" string="Open Source Record" type="object" invisible="not res_model or not res_id"/>
+                    <button name="action_dismiss" string="Dismiss" type="object" invisible="state in ('resolved', 'dismissed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,in_progress,resolved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="analysis_id" readonly="1"/>
+                            <field name="category" readonly="1"/>
+                            <field name="severity" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="assigned_to"/>
+                            <field name="due_date"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                            <field name="actual_delay_hours"/>
+                        </group>
+                    </group>
+                    <group string="Evidence &amp; Details">
+                        <field name="description" nolabel="1" readonly="1"/>
+                    </group>
+                    <group string="Resolution">
+                        <field name="resolution_note" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_intelligence_alert_search" model="ir.ui.view">
+        <field name="name">mrp.intelligence.alert.search</field>
+        <field name="model">mrp.intelligence.alert</field>
+        <field name="arch" type="xml">
+            <search string="Search Operational Alerts">
+                <field name="title"/>
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <filter string="Open" name="open" domain="[('state', 'in', ('open', 'in_progress'))]"/>
+                <filter string="Critical &amp; High" name="high_sev" domain="[('severity', 'in', ('critical', 'high'))]"/>
+                <group>
+                    <filter string="Category" name="group_cat" context="{'group_by': 'category'}"/>
+                    <filter string="Severity" name="group_sev" context="{'group_by': 'severity'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mrp_intelligence_alert" model="ir.actions.act_window">
+        <field name="name">Operational Alerts</field>
+        <field name="res_model">mrp.intelligence.alert</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>
