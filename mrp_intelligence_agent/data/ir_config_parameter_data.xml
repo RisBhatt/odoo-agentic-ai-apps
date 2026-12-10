@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Explicit initial value, set once at install time: Odoo deletes a boolean
+         config parameter when the setting is unticked, so a missing parameter
+         means "disabled". A function (not a record) avoids clashing with an
+         existing key on databases where the settings were already saved. -->
+    <data noupdate="1">
+        <function model="ir.config_parameter" name="set_param"
+                  eval="('mrp_intelligence_agent.ai_enabled', 'True')"/>
+    </data>
+</odoo>

@@ -55,7 +55,7 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
         RunLog = self.env['mrp.intelligence.run.log']
 
         if tool_name in FORBIDDEN_TOOLS:
-            RunLog._record_event(
+            RunLog._record_refusal(
                 operation='tool_call',
                 status='rejected',
                 input_refs=f'tool:{tool_name}',
@@ -65,7 +65,7 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
             raise AccessError(_('Tool "%s" is forbidden and cannot be executed autonomously.', tool_name))
 
         if tool_name not in (READ_ONLY_TOOLS | SIMULATION_TOOLS | DRAFT_TOOLS):
-            RunLog._record_event(
+            RunLog._record_refusal(
                 operation='tool_call',
                 status='rejected',
                 input_refs=f'tool:{tool_name}',
@@ -75,7 +75,7 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
             raise ValidationError(_('Tool "%s" is not in the MRP Intelligence allowlist.', tool_name))
 
         if not self.env.user.has_group('mrp_intelligence_agent.group_mrp_intel_user'):
-            RunLog._record_event(
+            RunLog._record_refusal(
                 operation='tool_call',
                 status='rejected',
                 input_refs=f'tool:{tool_name}',
@@ -86,7 +86,7 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
 
         if tool_name in DRAFT_TOOLS:
             if not explicit_user_action:
-                RunLog._record_event(
+                RunLog._record_refusal(
                     operation='tool_call',
                     status='rejected',
                     input_refs=f'tool:{tool_name}',
@@ -98,6 +98,13 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
             if tool_name in ('prepare_draft_rfq', 'prepare_draft_mo') and provider and not provider.enable_draft_tools:
                 # Allow if user explicitly triggers from UI wizard/button, but respect provider flag when invoked via AI tool loop.
                 if params.get('from_ai_loop'):
+                    RunLog._record_refusal(
+                        operation='tool_call',
+                        status='rejected',
+                        input_refs=f'tool:{tool_name}',
+                        error_category='permission_denied',
+                        error_message='Draft tool disabled by the active AI provider policy.',
+                    )
                     raise AccessError(_('Draft-creation tools are disabled in the active AI provider policy.'))
 
         handler = getattr(self, f'_tool_{tool_name}', None)
@@ -242,13 +249,11 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
         wh = self.env['stock.warehouse'].browse(warehouse_id) if warehouse_id else self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
         if wh:
             self._check_company_record(wh)
-        routes = product.route_ids | product.categ_id.total_route_ids | (wh.route_ids if wh else self.env['stock.route'])
-        rules = self.env['stock.rule'].search([
-            ('route_id', 'in', routes.ids),
-            ('company_id', 'in', [self.env.company.id, False]),
-            '|', ('warehouse_id', '=', False), ('warehouse_id', '=', wh.id if wh else False),
-        ])
-        procure_methods = list(set(rules.mapped('procure_method')))
+        # Same resolution as the analysis engine: only rules that actually
+        # replenish the warehouse stock location (mirrors stock.rule._get_rule).
+        Analysis = self.env['mrp.intelligence.analysis']
+        routes, rules = Analysis._get_replenishment_rules(product, wh, wh.lot_stock_id if wh else False)
+        mto_context = Analysis._get_procurement_context(product, rules, self.env['stock.move'], 0.0)
         return {
             'product_id': product.id,
             'routes': [{'id': r.id, 'name': r.display_name} for r in routes],
@@ -260,7 +265,7 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
                 'delay': r.delay,
                 'route': r.route_id.display_name,
             } for r in rules],
-            'mto_mts_context': procure_methods,
+            'mto_mts_context': mto_context,
         }
 
     def _tool_get_vendor_lead_time(self, params):
@@ -301,11 +306,15 @@ class MrpIntelligenceToolRegistry(models.AbstractModel):
         self.env['mrp.workorder'].check_access('read')
         wos = self.env['mrp.workorder'].search([
             ('workcenter_id', '=', wc.id),
-            ('state', 'in', ('pending', 'waiting', 'ready', 'progress')),
+            ('state', 'in', ('blocked', 'ready', 'progress')),
+            ('production_id.state', 'not in', ('done', 'cancel')),
             ('company_id', 'in', self.env.companies.ids),
-            '|', ('date_start', '=', False), '&', ('date_start', '>=', start_dt), ('date_start', '<=', end_dt),
+            '|', ('date_start', '=', False), ('date_start', '<=', end_dt),
         ])
-        planned_minutes = sum(wos.mapped('duration_expected'))
+        planned_minutes = sum(
+            max(wo.duration_expected - (wo.duration if wo.state == 'progress' else 0.0), 0.0)
+            for wo in wos
+        )
         return {
             'workcenter_id': wc.id,
             'workorder_count': len(wos),

@@ -33,4 +33,15 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
+
+    <!-- Manufacturing Orders list > Action > Run Intelligence Analysis (pre-fills the selected MOs) -->
+    <record id="action_mrp_intelligence_analysis_wizard_from_mo" model="ir.actions.act_window">
+        <field name="name">Run Intelligence Analysis</field>
+        <field name="res_model">mrp.intelligence.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('mrp_intelligence_agent.group_mrp_intel_user'))]"/>
+    </record>
 </odoo>

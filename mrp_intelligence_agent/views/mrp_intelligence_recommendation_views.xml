@@ -35,7 +35,7 @@
                             invisible="option_type != 'buy' or draft_purchase_id"/>
                     <button name="action_create_draft_mo" string="Prepare Draft MO" type="object" class="btn-primary"
                             groups="mrp.group_mrp_user"
-                            invisible="option_type not in ('manufacture', 'subcontract') or draft_production_id"/>
+                            invisible="option_type != 'manufacture' or draft_production_id"/>
                     <button name="action_reject" string="Dismiss" type="object" invisible="state in ('rejected', 'draft_created')"/>
                     <button name="action_mark_useful" string="Useful" type="object" invisible="feedback_rating == 'useful'"/>
                     <button name="action_mark_not_useful" string="Not Useful" type="object" invisible="feedback_rating == 'not_useful'"/>

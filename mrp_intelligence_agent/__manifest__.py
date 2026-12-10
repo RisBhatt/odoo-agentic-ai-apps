@@ -31,6 +31,7 @@
     'data': [
         'security/mrp_intelligence_security.xml',
         'security/ir.model.access.csv',
+        'data/ir_config_parameter_data.xml',
         'data/ir_sequence_data.xml',
         'data/ir_cron_data.xml',
         'wizard/mrp_intelligence_analysis_wizard_views.xml',
@@ -47,10 +48,11 @@
     'images': [
         'static/description/banner.png',
     ],
+    'uninstall_hook': '_uninstall_hook',
     'installable': True,
     'application': True,
     'auto_install': False,
-    'license': 'LGPL-3',
+    'license': 'OPL-1',
     'price': 9.0,
-    'currency': 'EUR',                                  
+    'currency': 'USD',                                  
 }

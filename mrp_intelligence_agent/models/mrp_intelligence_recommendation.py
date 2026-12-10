@@ -162,8 +162,10 @@ class MrpIntelligenceRecommendation(models.Model):
                 'target': 'current',
             }
 
-        if self.option_type not in ('manufacture', 'subcontract'):
-            raise UserError(_('Draft MO preparation is only valid for Manufacture/Subcontract recommendations.'))
+        # Subcontracted parts are procured with a PO to the subcontractor (Odoo then
+        # creates the subcontracting order itself); never as an in-house MO.
+        if self.option_type != 'manufacture':
+            raise UserError(_('Draft MO preparation is only valid for Manufacture recommendations.'))
         if self.proposed_qty <= 0:
             raise UserError(_('Proposed quantity must be positive.'))
 

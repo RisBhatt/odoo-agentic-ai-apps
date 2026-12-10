@@ -158,6 +158,26 @@ class MrpIntelligenceRunLog(models.Model):
         }
         return self.sudo().create(vals)
 
+    @api.model
+    def _record_refusal(self, **kwargs):
+        """Persist an audit event for a refused action that is about to raise.
+
+        The caller raises right after logging, which rolls back the request
+        transaction: a log written with the normal cursor would vanish, so
+        blocked attempts (forbidden tools, missing opt-in, missing credentials)
+        would never reach the audit trail. Write it in an independent, short
+        transaction instead.
+        """
+        company = kwargs.pop('company', None) or self.env.company
+        user = kwargs.pop('user', None) or self.env.user
+        with self.env.registry.cursor() as cr:
+            iso_env = self.env(cr=cr)
+            iso_env[self._name]._record_event(
+                company=iso_env['res.company'].browse(company.id),
+                user=iso_env['res.users'].browse(user.id),
+                **kwargs,
+            )
+
     def write(self, vals):
         if not self.env.su:
             raise AccessError(_("Audit logs are immutable and cannot be modified."))
