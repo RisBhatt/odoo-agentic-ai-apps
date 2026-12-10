@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 
 class MrpProduction(models.Model):
@@ -22,6 +23,8 @@ class MrpProduction(models.Model):
     def action_analyze_readiness(self):
         """Launch a non-blocking readiness analysis for the selected MO(s)."""
         self.ensure_one()
+        if self.state in ('done', 'cancel'):
+            raise UserError(_('Readiness analysis is only available for open manufacturing orders.'))
         now = fields.Datetime.now()
         horizon_days = int(
             self.env['ir.config_parameter'].sudo().get_param('mrp_intelligence_agent.default_horizon_days', '14')

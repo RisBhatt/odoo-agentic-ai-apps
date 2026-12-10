@@ -146,7 +146,8 @@ class MrpIntelligenceProvider(models.Model):
 
     @api.model
     def _is_ai_globally_enabled(self):
-        val = self.env['ir.config_parameter'].sudo().get_param('mrp_intelligence_agent.ai_enabled', 'True')
+        # Odoo removes the parameter when the setting is unticked: missing means disabled.
+        val = self.env['ir.config_parameter'].sudo().get_param('mrp_intelligence_agent.ai_enabled', 'False')
         return str(val).lower() in ('1', 'true', 'yes')
 
     @api.model
@@ -213,7 +214,7 @@ class MrpIntelligenceProvider(models.Model):
             }
 
         if not self.data_sharing_opt_in:
-            RunLog._record_event(
+            RunLog._record_refusal(
                 operation='connection_test',
                 status='rejected',
                 company=company,
@@ -226,7 +227,7 @@ class MrpIntelligenceProvider(models.Model):
             raise UserError(_('Please review the Data Sharing Notice and enable Administrator Opt-In before testing external connectivity.'))
 
         if not self._resolve_api_key() and not (self.endpoint_url or '').startswith(('http://localhost', 'http://127.0.0.1')):
-            RunLog._record_event(
+            RunLog._record_refusal(
                 operation='connection_test',
                 status='error',
                 company=company,
@@ -257,7 +258,22 @@ class MrpIntelligenceProvider(models.Model):
                     'sticky': False,
                 },
             }
-        raise UserError(_('Provider test returned fallback/error (%s): %s', res.get('error_category'), res.get('error_message') or _('See audit log.')))
+        # Return a notification instead of raising: raising would roll back the
+        # audit log entry that records why the provider test failed.
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Connection Test Failed'),
+                'message': _(
+                    'Provider returned fallback/error (%(category)s): %(message)s',
+                    category=res.get('error_category'),
+                    message=res.get('error_message') or _('See audit log.'),
+                ),
+                'type': 'danger',
+                'sticky': True,
+            },
+        }
 
     def _http_post_json(self, url, headers, payload, timeout):
         """Isolated HTTP transport wrapper so automated tests can mock responses cleanly."""

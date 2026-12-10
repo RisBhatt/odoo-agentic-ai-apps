@@ -205,10 +205,13 @@
                                 style="color: #0d9488;">02</span> &nbsp;Route-aware replenishment</h4>
                         <ul
                             style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
-                            <li>Reads the real product, category and warehouse routes and stock rules.</li>
-                            <li>Explains MTO, MTS and MTS-else-MTO from your configuration.</li>
-                            <li>Suggests only configured options: Buy, Manufacture, Subcontract, Transfer or Manual
-                                Review.</li>
+                            <li>Resolves routes and stock rules the way Odoo's own procurement does: product and
+                                category routes first, then warehouse routes, multi-step receptions included.</li>
+                            <li>Explains MTO, MTS and MTS-else-MTO from the component moves and routes.</li>
+                            <li>Suggests only options Odoo can execute: <strong>Buy</strong> (vendor configured),
+                                <strong>Manufacture</strong> (BoM configured), <strong>inter-warehouse Transfer</strong>
+                                (with free quantity at the source) &mdash; otherwise <strong>Manual Review</strong> with
+                                the exact reason. Subcontracted parts are bought from the subcontractor.</li>
                             <li>Prepares draft RFQs or draft MOs on click, with duplicate protection.</li>
                         </ul>
                     </div>
@@ -221,8 +224,8 @@
                                 style="color: #4f46e5;">03</span> &nbsp;Capacity &amp; what-if scenarios</h4>
                         <ul
                             style="color: #334155; font-size: 18px; line-height: 1.75; padding-left: 22px; margin-bottom: 0;">
-                            <li>Compares planned hours with calendars, leaves, efficiency, setup/cleanup and parallel
-                                capacity.</li>
+                            <li>Compares planned hours (including waiting and overdue work orders) with calendars,
+                                leaves, efficiency, setup/cleanup and parallel capacity.</li>
                             <li>Keeps <strong>hard constraints</strong> apart from <strong>heuristic warnings</strong>.
                             </li>
                             <li>Simulates other quantities, dates, priorities or work centers in read-only snapshots.
@@ -244,6 +247,8 @@
                             <li>Prioritized alerts with severity, a link to the source record and follow-up activities.
                             </li>
                             <li>Planner feedback (<em>Useful / Not Useful</em>) to track which suggestions help.</li>
+                            <li>Re-running an analysis refreshes the facts but keeps your reviews, drafts, feedback,
+                                handled alerts and scheduled activities.</li>
                         </ul>
                     </div>
                 </div>
@@ -316,9 +321,10 @@
                                         Give access to your team</h4>
                                     <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
                                         In <strong>Settings &rarr; Users</strong>, set <strong>MRP Intelligence</strong>
-                                        to <strong>User</strong> for planners,
-                                        <strong>Manager</strong> for planning leads, and <strong>AI
-                                            Administrator</strong> for whoever manages AI providers and audit logs.
+                                        to <strong>User</strong> for planners and
+                                        <strong>Manager</strong> for planning leads. Set <strong>MRP Intelligence AI
+                                            Governance</strong> to <strong>AI Administrator</strong> for whoever manages
+                                        AI providers and audit logs &mdash; it can be combined with User or Manager.
                                     </p>
                                 </div>
                             </div>
@@ -347,8 +353,10 @@
                                     <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
                                         Open <strong>Settings &rarr; MRP Intelligence</strong> and choose the
                                         <strong>Default Planning Horizon</strong> and the
-                                        <strong>Work Center Overload Threshold (%)</strong>. Leave <strong>Enable
-                                            External AI Explanations</strong> off to use the local engine only.
+                                        <strong>Work Center Overload Threshold (%)</strong>. Untick <strong>Enable
+                                            External AI Explanations</strong> to block every external AI call; even when
+                                        it is ticked, nothing leaves Odoo until an AI Administrator has opted in a
+                                        provider and set it as default.
                                     </p>
                                 </div>
                             </div>
@@ -381,10 +389,11 @@
                                             Providers</strong>. Pick a <strong>Provider Type</strong>
                                         (OpenAI-compatible endpoint, Anthropic, Google Gemini or the Local Deterministic
                                         Engine), enter the endpoint, model and
-                                        credentials, and click <strong>Test Connection</strong>. Read the <strong>Data
-                                            Sharing Notice</strong> and tick the opt-in;
-                                        then select this provider as the <strong>Default AI Provider</strong> in
-                                        Settings and enable external AI explanations.
+                                        credentials (preferably a server <strong>Secret Environment Variable</strong>).
+                                        Read the <strong>Data Sharing Notice</strong>, tick the opt-in and click
+                                        <strong>Test Connection</strong> &mdash; a failure shows the reason and is kept
+                                        in the audit log. Then select this provider as the <strong>Default AI
+                                            Provider</strong> in Settings.
                                     </p>
                                 </div>
                             </div>
@@ -414,7 +423,9 @@
                                         Open <strong>Manufacturing &rarr; Planning &rarr; Run Intelligence
                                             Analysis</strong> (also under
                                         <strong>MRP Intelligence &rarr; Planning Intelligence &rarr; Run
-                                            Analysis</strong>). Choose the company, warehouse and date range,
+                                            Analysis</strong>, or select orders in the Manufacturing Orders list and use
+                                        <strong>Action &rarr; Run Intelligence Analysis</strong>). Choose the company,
+                                        warehouse and date range,
                                         optionally pick specific Manufacturing Orders, select a scope and click
                                         <strong>Run Analysis</strong>:
                                     </p>
@@ -457,7 +468,7 @@
                                     <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
                                         Or check a single Manufacturing Order</h4>
                                     <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
-                                        Open any Manufacturing Order and click <strong>Analyze Readiness</strong>. The
+                                        Open any open Manufacturing Order and click <strong>Analyze Readiness</strong>. The
                                         <strong>AI Analyses</strong> smart button
                                         on the order shows every analysis made for it.
                                     </p>
@@ -490,10 +501,9 @@
                                         <strong>Shortage Exposure</strong>. In
                                         <strong>Recommendations</strong>, <strong>Approve</strong> a suggestion, then
                                         <strong>Prepare Draft RFQ</strong> or
-                                        <strong>Prepare Draft MO</strong> &mdash; or <strong>Dismiss</strong> it or
-                                        <strong>Mark Applied Manually</strong>.
+                                        <strong>Prepare Draft MO</strong> &mdash; or <strong>Dismiss</strong> it.
                                         Rate it <strong>Useful</strong> or <strong>Not Useful</strong> so you can see
-                                        what helps over time.
+                                        what helps over time. Your reviews survive when the analysis is run again.
                                     </p>
                                 </div>
                             </div>
@@ -523,7 +533,8 @@
                                         In <strong>What-If Scenarios</strong>, create a scenario with another quantity,
                                         start date, priority or work center and click
                                         <strong>Run Simulation</strong>. The result is a read-only snapshot: your live
-                                        orders are not touched.
+                                        orders are not touched. Use <strong>Mark Applied Manually</strong> once you have
+                                        made the change yourself.
                                     </p>
                                 </div>
                             </div>
@@ -549,8 +560,10 @@
                                     <h4 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-bottom: 5px;">
                                         Follow up on alerts every day</h4>
                                     <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">
-                                        The <strong>Daily Production Briefing</strong> runs automatically once a day and
-                                        fills <strong>Operational Alerts</strong>.
+                                        Activate the <strong>MRP Intelligence: Daily Production Briefing</strong>
+                                        scheduled action (off by default; <em>Settings &rarr; Technical &rarr; Scheduled
+                                            Actions</em> in developer mode). It creates one briefing per company per day
+                                        and fills <strong>Operational Alerts</strong>.
                                         From an alert, <strong>Open Source Record</strong>, <strong>Schedule
                                             Activity</strong> for a colleague, then
                                         <strong>Resolve</strong> or <strong>Dismiss</strong> it. AI Administrators can
@@ -588,7 +601,8 @@
                         <span
                             style="display: inline-block; background-color: #e0f2fe; color: #075985; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 12px; margin-bottom: 12px;">USER</span>
                         <p style="color: #334155; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">Runs analyses,
-                            reviews shortages and alerts, runs scenarios and prepares permitted draft RFQs/MOs.</p>
+                            re-runs, reviews shortages and alerts, runs scenarios and prepares permitted draft
+                            RFQs/MOs.</p>
                         <p style="color: #64748b; font-size: 16px; line-height: 1.5; margin-bottom: 0;">Cannot see
                             provider secrets or change audit logs.</p>
                     </div>
@@ -615,7 +629,8 @@
                         <p style="color: #334155; font-size: 18px; line-height: 1.6; margin-bottom: 10px;">Configures AI
                             providers, credentials, retention and the external opt-in; views audit logs.</p>
                         <p style="color: #64748b; font-size: 16px; line-height: 1.5; margin-bottom: 0;">This role alone
-                            gives no access to Manufacturing, Inventory or Purchase records.</p>
+                            gives no access to Manufacturing, Inventory or Purchase records; it can be combined with
+                            User or Manager.</p>
                     </div>
                 </div>
             </div>
@@ -630,7 +645,8 @@
                 AI Administrator has read the in-app Data Sharing Notice and enabled the opt-in. Only structured
                 planning summaries are sent
                 (MO references, product names/codes, quantities, dates, route types and work-center load) &mdash; never
-                API keys or payment data.
+                API keys or payment data. Refused attempts (missing opt-in or credentials, forbidden tools) are
+                recorded in the tamper-resistant audit log as well.
             </div>
         </div>
     </section>
@@ -663,7 +679,8 @@
                             my orders by itself?</h5>
                         <p style="color: #475569; font-size: 18px; line-height: 1.6; margin-bottom: 0;">No. It only
                             prepares <em>draft</em> RFQs and MOs when a user clicks, and what-if scenarios never touch
-                            live records.</p>
+                            live records. Confirming orders, validating transfers, reserving stock and editing BoMs are
+                            blocked for the AI tool layer.</p>
                     </div>
                 </div>
                 <div class="col-md-6"
@@ -727,7 +744,7 @@
                                     <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><strong>Scheduled
                                             actions</strong></td>
                                     <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;">Daily Production
-                                        Briefing, Audit Log Retention Cleanup</td>
+                                        Briefing (off by default), Audit Log Retention Cleanup</td>
                                 </tr>
                                 <tr>
                                     <td style="padding: 9px 8px; border-top: 1px solid #e2e8f0;"><strong>External

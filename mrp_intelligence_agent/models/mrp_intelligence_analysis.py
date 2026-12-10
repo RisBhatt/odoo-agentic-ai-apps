@@ -126,7 +126,9 @@ class MrpIntelligenceAnalysis(models.Model):
         self.ensure_one()
         self.env['mrp.production'].check_access('read')
         if self.production_ids:
-            mos = self.production_ids.filtered(lambda m: m.company_id == self.company_id)
+            mos = self.production_ids.filtered(
+                lambda m: m.company_id == self.company_id and m.state not in ('done', 'cancel')
+            )
             if self.warehouse_id:
                 mos = mos.filtered(lambda m: m.warehouse_id == self.warehouse_id)
             return mos
@@ -200,9 +202,10 @@ class MrpIntelligenceAnalysis(models.Model):
             return Route, Rule
         product_routes = product.route_ids | product.categ_id.total_route_ids
         wh_routes = warehouse.route_ids if warehouse else Route
+        company = self.company_id or self.env.company
         base_domain = [
             ('action', 'in', ('pull', 'pull_push', 'buy', 'manufacture')),
-            ('company_id', 'in', [self.company_id.id, False]),
+            ('company_id', 'in', [company.id, False]),
         ]
         if warehouse:
             base_domain += ['|', ('warehouse_id', '=', False), ('warehouse_id', '=', warehouse.id)]
@@ -236,6 +239,27 @@ class MrpIntelligenceAnalysis(models.Model):
             loc = loc.location_id
         return Route, Rule
 
+    def _resolve_supply_origin(self, rule, _depth=0):
+        """Follow a resupply rule through transit locations to the real source.
+
+        Inter-warehouse resupply is modelled as Stock(A) -> Transit -> Stock(B):
+        the rule found at Stock(B) only names the transit location, so walk back
+        along the same route to the location the goods actually come from.
+        Returns (source location, cumulative lead days).
+        """
+        src = rule.location_src_id
+        lead = int(rule.delay or 0)
+        if src and src.usage == 'transit' and _depth < 3:
+            upstream = self.env['stock.rule'].search([
+                ('route_id', '=', rule.route_id.id),
+                ('location_dest_id', '=', src.id),
+                ('action', 'in', ('pull', 'pull_push')),
+            ], limit=1)
+            if upstream and upstream.location_src_id:
+                origin, upstream_lead = self._resolve_supply_origin(upstream, _depth + 1)
+                return origin, lead + upstream_lead
+        return src, lead
+
     def _get_procurement_context(self, product, rules, source_moves, safety_stock):
         """Describe how component demand is procured (MTO / MTS / hybrid).
 
@@ -248,7 +272,7 @@ class MrpIntelligenceAnalysis(models.Model):
             explicit_routes = product.route_ids | product.categ_id.total_route_ids
             methods = set(self.env['stock.rule'].search([
                 ('route_id', 'in', explicit_routes.ids),
-                ('company_id', 'in', [self.company_id.id, False]),
+                ('company_id', 'in', [(self.company_id or self.env.company).id, False]),
             ]).mapped('procure_method'))
         if 'make_to_order' in methods:
             context = 'Make To Order (MTO): demand triggers its own replenishment'
@@ -420,6 +444,7 @@ class MrpIntelligenceAnalysis(models.Model):
                     'explanation': (
                         f"Buy rule applies ({mto_context}). Primary vendor "
                         f"{best_seller.partner_id.display_name} with {lead_days} day(s) lead time."
+                        + self._subcontracting_note(product, best_seller.partner_id)
                     ),
                     'evidence_refs': f"product.product:{product.id},shortage:{shortage.id}",
                     'proposed_values': json.dumps({
@@ -432,9 +457,15 @@ class MrpIntelligenceAnalysis(models.Model):
                 created_any = True
 
         if 'manufacture' in actions:
-            bom = self.env['mrp.bom']._bom_find(product, company_id=self.company_id.id)[product]
+            # Same BoM lookup as Odoo's manufacture rule (stock_rule._get_matching_bom):
+            # only 'normal' BoMs are produced in-house. Kits are exploded, and
+            # subcontracting BoMs are executed through a PO to the subcontractor.
+            mrule = rules.filtered(lambda r: r.action == 'manufacture')[:1]
+            Bom = self.env['mrp.bom']
+            bom = Bom._bom_find(product, picking_type=mrule.picking_type_id, bom_type='normal', company_id=self.company_id.id)[product] \
+                or Bom._bom_find(product, picking_type=False, bom_type='normal', company_id=self.company_id.id)[product]
             if bom:
-                opt_type = 'subcontract' if bom.type == 'subcontract' else 'manufacture'
+                opt_type = 'manufacture'
                 Recommendation.create({
                     'analysis_id': self.id,
                     'company_id': self.company_id.id,
@@ -460,12 +491,18 @@ class MrpIntelligenceAnalysis(models.Model):
                 })
                 created_any = True
             else:
-                blocked_notes.append("a Manufacture rule applies but no active BoM exists for the product")
+                blocked_notes.append("a Manufacture rule applies but no active in-house (normal) BoM exists for the product")
 
         if 'pull' in actions or 'pull_push' in actions:
             transfer_rules = rules.filtered(lambda r: r.action in ('pull', 'pull_push') and r.location_src_id)
             if transfer_rules:
                 rule = transfer_rules[:1]
+                origin, lead_days = self._resolve_supply_origin(rule)
+                origin_free = product.with_context(location=origin.id).free_qty if origin else 0.0
+                via = (
+                    f" via {rule.location_src_id.display_name}"
+                    if origin and origin != rule.location_src_id else ''
+                )
                 Recommendation.create({
                     'analysis_id': self.id,
                     'company_id': self.company_id.id,
@@ -475,14 +512,16 @@ class MrpIntelligenceAnalysis(models.Model):
                     'category': 'replenishment',
                     'option_type': 'transfer',
                     'proposed_qty': shortage.shortage_qty,
-                    'expected_lead_days': int(rule.delay or 0),
-                    'score': 75,
+                    'expected_lead_days': lead_days,
+                    'score': 75 if origin_free >= shortage.shortage_qty else 60,
                     'explanation': (
-                        f"Resupply rule '{rule.name}' from {rule.location_src_id.display_name} "
-                        f"to {rule.location_dest_id.display_name} ({mto_context})."
+                        f"Resupply from {origin.display_name}{via} to {rule.location_dest_id.display_name} "
+                        f"(rule '{rule.name}', {mto_context}). "
+                        f"Free quantity at source: {origin_free:.2f} {product.uom_id.name}"
+                        + ("." if origin_free >= shortage.shortage_qty else " (not enough to cover the shortage).")
                     ),
                     'evidence_refs': f"stock.rule:{rule.id},shortage:{shortage.id}",
-                    'proposed_values': json.dumps({'rule_id': rule.id, 'qty': shortage.shortage_qty}),
+                    'proposed_values': json.dumps({'rule_id': rule.id, 'source_location_id': origin.id, 'qty': shortage.shortage_qty}),
                 })
                 created_any = True
 
@@ -504,6 +543,25 @@ class MrpIntelligenceAnalysis(models.Model):
                 ),
                 'evidence_refs': f"product.product:{product.id},shortage:{shortage.id}",
             })
+
+    def _subcontracting_note(self, product, partner):
+        """Explain that a purchase from this vendor is a subcontracting order, if so."""
+        Bom = self.env['mrp.bom']
+        if 'subcontractor_ids' not in Bom._fields:
+            return ''
+        sub_bom = Bom.search([
+            ('type', '=', 'subcontract'),
+            '|', ('product_id', '=', product.id),
+            '&', ('product_id', '=', False), ('product_tmpl_id', '=', product.product_tmpl_id.id),
+            ('subcontractor_ids', 'parent_of', partner.ids),
+            ('company_id', 'in', [self.company_id.id, False]),
+        ], limit=1)
+        if not sub_bom:
+            return ''
+        return (
+            f" Subcontracted (BoM {sub_bom.display_name}): confirming the RFQ makes Odoo create the "
+            f"subcontracting order and resupply the subcontractor."
+        )
 
     def _evaluate_workcenter_capacity(self, mos):
         """Evaluate work-center load vs configured resource calendar capacity in the horizon."""
@@ -541,13 +599,20 @@ class MrpIntelligenceAnalysis(models.Model):
             general_cap = max([c.capacity for c in wc.capacity_ids if not c.product_id] or [1.0])
             effective_hours = raw_hours * efficiency * general_cap
 
+            # Odoo 19 open work-order states: 'blocked' (waiting for a previous
+            # operation), 'ready' and 'progress'. Work scheduled before the
+            # horizon that is still open (backlog) also consumes this capacity.
             open_wos = self.env['mrp.workorder'].search([
                 ('workcenter_id', '=', wc.id),
                 ('company_id', '=', self.company_id.id),
-                ('state', 'in', ('pending', 'waiting', 'ready', 'progress')),
-                '|', ('date_start', '=', False), '&', ('date_start', '>=', self.date_from), ('date_start', '<=', self.date_to),
+                ('state', 'in', ('blocked', 'ready', 'progress')),
+                ('production_id.state', 'not in', ('done', 'cancel')),
+                '|', ('date_start', '=', False), ('date_start', '<=', self.date_to),
             ])
-            planned_minutes = sum(open_wos.mapped('duration_expected'))
+            planned_minutes = sum(
+                max(wo.duration_expected - (wo.duration if wo.state == 'progress' else 0.0), 0.0)
+                for wo in open_wos
+            )
 
             # Include draft MOs in scope whose workorders have not been created yet
             for mo in mos.filtered(lambda m: not m.workorder_ids and m.bom_id):
