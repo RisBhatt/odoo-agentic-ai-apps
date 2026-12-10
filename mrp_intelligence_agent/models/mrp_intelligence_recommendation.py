@@ -112,7 +112,7 @@ class MrpIntelligenceRecommendation(models.Model):
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'picking_type_id': picking_type.id if picking_type else False,
-            'origin': f'{self.analysis_id.name} ({self.evidence_refs or self.product_id.default_code or self.product_id.name})',
+            'origin': self.analysis_id.name,
             'order_line': [(0, 0, {
                 'product_id': self.product_id.id,
                 'product_qty': self.proposed_qty,

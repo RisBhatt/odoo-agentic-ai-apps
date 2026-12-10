@@ -26,12 +26,20 @@
             <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
 
+        <!-- Separate privilege so AI Administrator can be combined with User/Manager
+             (groups sharing one privilege are mutually exclusive in the user form). -->
+        <record model="res.groups.privilege" id="res_groups_privilege_mrp_intelligence_ai">
+            <field name="name">MRP Intelligence AI Governance</field>
+            <field name="sequence">7</field>
+            <field name="category_id" ref="base.module_category_supply_chain"/>
+        </record>
+
         <!-- AI Administrator: intentionally isolated from MRP/Stock operational access -->
         <record id="group_mrp_intel_admin" model="res.groups">
             <field name="name">AI Administrator</field>
             <field name="sequence">30</field>
             <field name="comment">Configure AI providers, data-sharing opt-in, retention policies, and inspect AI run logs without granting manufacturing record access.</field>
-            <field name="privilege_id" ref="res_groups_privilege_mrp_intelligence"/>
+            <field name="privilege_id" ref="res_groups_privilege_mrp_intelligence_ai"/>
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
