@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import float_round
 
 
 class MrpIntelligenceAnalysis(models.Model):
@@ -595,9 +596,13 @@ class MrpIntelligenceAnalysis(models.Model):
                 cal_note = "Heuristic estimate: 40h/week (no resource calendar configured)"
                 assumptions.append(f"{wc.display_name}: {cal_note}")
 
-            efficiency = (wc.time_efficiency or 100.0) / 100.0
+            # Odoo already divides work-order durations by the work center's
+            # time efficiency and spreads them over its parallel capacity
+            # (mrp.workorder._get_duration_expected), so the load is compared
+            # with the plain calendar hours: applying efficiency or capacity
+            # here again would count them twice.
             general_cap = max([c.capacity for c in wc.capacity_ids if not c.product_id] or [1.0])
-            effective_hours = raw_hours * efficiency * general_cap
+            effective_hours = raw_hours
 
             # Odoo 20 open work-order states: 'blocked' (waiting for a previous
             # operation), 'ready' and 'progress'. Work scheduled before the
@@ -615,10 +620,12 @@ class MrpIntelligenceAnalysis(models.Model):
             )
 
             # Include draft MOs in scope whose workorders have not been created yet
+            # (same formula as Odoo's work orders: setup + cleanup + cycles x cycle time / efficiency)
             for mo in mos.filtered(lambda m: not m.workorder_ids and m.bom_id):
                 for op in mo.bom_id.operation_ids.filtered(lambda o: o.workcenter_id == wc):
-                    qty_ratio = mo.product_uom_qty / (mo.bom_id.product_qty or 1.0)
-                    planned_minutes += (op.time_cycle * qty_ratio) + wc.time_start + wc.time_stop
+                    capacity, setup, cleanup = wc._get_capacity(mo.product_id, mo.uom_id, mo.bom_id.product_qty or 1)
+                    cycles = float_round(mo.product_qty / (capacity or 1.0), precision_digits=0, rounding_method='UP')
+                    planned_minutes += setup + cleanup + cycles * op.time_cycle * 100.0 / (wc.time_efficiency or 100.0)
 
             planned_hours = planned_minutes / 60.0
             utilization = (planned_hours / effective_hours * 100.0) if effective_hours > 0 else 999.0
@@ -627,7 +634,7 @@ class MrpIntelligenceAnalysis(models.Model):
             readiness = 'ready'
             reasons = [
                 f"Planned {planned_hours:.1f}h vs {effective_hours:.1f}h effective capacity ({utilization:.1f}%).",
-                f"{cal_note}; efficiency={wc.time_efficiency:.0f}%, parallel_cap={general_cap:.1f}.",
+                f"{cal_note}; efficiency={wc.time_efficiency:.0f}% and parallel_cap={general_cap:.1f} are already included in the planned durations.",
             ]
             if wc.working_state == 'blocked':
                 risk_level = 'critical'
@@ -744,6 +751,15 @@ class MrpIntelligenceAnalysis(models.Model):
                 })
                 duplicate_alerts |= fresh
         duplicate_alerts.sudo().unlink()
+
+    def _get_log_operation(self):
+        """Audit-log operation matching the analysis scope."""
+        self.ensure_one()
+        return {
+            'shortage_scan': 'shortage_eval',
+            'capacity_risk': 'capacity_check',
+            'daily_briefing': 'daily_briefing',
+        }.get(self.scope, 'readiness_analysis')
 
     def action_run_analysis(self):
         """Execute deterministic analysis first, then optional AI explanation without blocking workflow."""
@@ -899,7 +915,7 @@ class MrpIntelligenceAnalysis(models.Model):
                         'Do not invent quantities, routes, or suppliers. Return JSON {"summary": "...", "priorities": ["..."]}.'
                     ),
                     structured_payload=payload,
-                    operation='daily_briefing' if analysis.scope == 'daily_briefing' else 'readiness_analysis',
+                    operation=analysis._get_log_operation(),
                     company=analysis.company_id,
                     user=self.env.user,
                     input_refs=f'mrp.intelligence.analysis:{analysis.id}',
@@ -917,7 +933,7 @@ class MrpIntelligenceAnalysis(models.Model):
                     ai_status = 'fallback'
             else:
                 RunLog._record_event(
-                    operation='daily_briefing' if analysis.scope == 'daily_briefing' else 'readiness_analysis',
+                    operation=analysis._get_log_operation(),
                     status='success',
                     company=analysis.company_id,
                     user=self.env.user,
@@ -1030,3 +1046,9 @@ class MrpIntelligenceShortage(models.Model):
         check_company=True,
     )
     evidence_notes = fields.Text(string='Stock Evidence')
+
+    @api.depends('product_id', 'shortage_type')
+    def _compute_display_name(self):
+        types = dict(self._fields['shortage_type']._description_selection(self.env))
+        for rec in self:
+            rec.display_name = f"{rec.product_id.display_name or ''} ({types.get(rec.shortage_type, '')})"

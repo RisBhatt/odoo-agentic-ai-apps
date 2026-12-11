@@ -87,10 +87,10 @@
                         </group>
                     </group>
                     <group string="Evidence &amp; Details">
-                        <field name="description" nolabel="1" readonly="1"/>
+                        <field name="description" nolabel="1" colspan="2" readonly="1"/>
                     </group>
                     <group string="Resolution">
-                        <field name="resolution_note" nolabel="1"/>
+                        <field name="resolution_note" nolabel="1" colspan="2"/>
                     </group>
                 </sheet>
                 <chatter/>
