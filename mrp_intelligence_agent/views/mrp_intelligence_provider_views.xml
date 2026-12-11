@@ -47,7 +47,7 @@
                             <field name="timeout_seconds"/>
                             <field name="max_retries"/>
                             <field name="max_tokens"/>
-                            <field name="temperature"/>
+                            <field name="temperature" invisible="provider_type in ('local_rule', 'anthropic')"/>
                             <field name="cost_per_1k_tokens"/>
                         </group>
                     </group>
@@ -62,7 +62,7 @@
                         </group>
                     </group>
                     <group string="External Data Sharing Notice" invisible="provider_type == 'local_rule'">
-                        <field name="data_sharing_notice" nolabel="1" readonly="1"/>
+                        <field name="data_sharing_notice" nolabel="1" colspan="2" readonly="1"/>
                     </group>
                 </sheet>
             </form>

@@ -127,8 +127,14 @@ class MrpIntelligenceScenario(models.Model):
             wc_note = 'Existing routing work centers retained.'
             if scenario.alternate_workcenter_id and mo.workorder_ids:
                 alt_wc = scenario.alternate_workcenter_id
-                eff = (alt_wc.time_efficiency or 100.0) / 100.0
-                sim_duration = (sim_duration / eff) if eff > 0 else sim_duration
+                # Work-order durations already include the original work
+                # center's efficiency: let Odoo re-plan each open operation on
+                # the alternate one (undoes the original efficiency/capacity,
+                # applies the alternate's), instead of dividing a second time.
+                sim_duration = sum(
+                    wo._get_duration_expected(alternative_workcenter=alt_wc, ratio=qty_ratio)
+                    for wo in mo.workorder_ids.filtered(lambda w: w.state not in ('done', 'cancel'))
+                )
                 wc_note = f'Alternate work center {alt_wc.display_name} (efficiency {alt_wc.time_efficiency:.0f}%) simulated.'
 
             snapshot = {

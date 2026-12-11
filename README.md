@@ -24,7 +24,7 @@ A planning assistant for Odoo Manufacturing. A **deterministic engine** reads yo
   Anything else becomes **Manual Review**, stating why (e.g. "Buy rule applies but no vendor is configured").
 - **MTO / MTS context** comes from the component moves and the routes on the product.
 - **Draft RFQ / draft MO** on an explicit click, never confirmed, protected against duplicates.
-- **Work-center capacity** uses the resource calendar, leaves, efficiency and parallel capacity. Planned load includes waiting (*blocked*-state) and overdue open work orders, and in-progress orders count only their remaining time. The overload threshold is configurable.
+- **Work-center capacity** compares the planned work-order time (which Odoo already adjusts for efficiency and parallel capacity) with the resource calendar hours, leaves included. Planned load includes waiting (*blocked*-state) and overdue open work orders, and in-progress orders count only their remaining time. The overload threshold is configurable.
 - **What-if scenarios** simulate other quantities, dates, priorities or work centers as a read-only snapshot. Live records are never modified.
 - **Operational alerts** cover shortages, late supply, overdue MOs, work-center overload and missing master data. Each alert has a severity, an assignee, a link to the source record and a follow-up activity.
 - **Daily production briefing** is a scheduled action, off by default. It creates one briefing per company per day and is safe to run twice.
@@ -48,7 +48,7 @@ A planning assistant for Odoo Manufacturing. A **deterministic engine** reads yo
 | Role (privilege) | Can |
 |---|---|
 | **User** (*MRP Intelligence*) | Run and re-run analyses, review shortages and alerts, run scenarios, prepare drafts (with standard Purchase/Manufacturing rights) |
-| **Manager** (*MRP Intelligence*) | Everything a User can, plus settings, deleting analyses, reading providers and audit logs |
+| **Manager** (*MRP Intelligence*) | Everything a User can, plus deleting analyses, reading providers and audit logs. Changing the settings page also needs Odoo's *Administration: Settings* right |
 | **AI Administrator** (*MRP Intelligence AI Governance*) | Configure providers, credentials, opt-in and retention; read audit logs. Grants no manufacturing access by itself; can be combined with User or Manager |
 
 - **Isolation**: multi-company restrictions apply to every model. In Odoo 20 they are rows with an empty group in `security/ir.access.csv`, which replaced record rules.
@@ -64,8 +64,8 @@ Requires Odoo **20.0** (Community or Enterprise). Python dependency: `requests` 
 ### Configuration
 
 1. **Settings → Users**: give planners *MRP Intelligence: User* and leads *Manager*. Give *MRP Intelligence AI Governance: AI Administrator* to whoever manages AI.
-2. **Settings → MRP Intelligence**: set the planning horizon and overload threshold, choose the default AI provider, or untick *Enable External AI Explanations* to block every external call.
-3. *(Optional)* **MRP Intelligence → AI Governance → AI Providers**: create a provider, set the credentials, tick the opt-in and click **Test Connection**.
+2. **Settings → MRP Intelligence** (needs *Administration: Settings*): set the planning horizon and overload threshold, choose the default AI provider, or untick *Enable External AI Explanations* to block every external call.
+3. *(Optional)* **MRP Intelligence → AI Governance → AI Providers**: create a provider, set the credentials, tick the opt-in and click **Test Connection**. *Model Identifier* is pre-filled for the chosen type (OpenAI-compatible `gpt-4o-mini`, Anthropic `claude-opus-5-5`, Gemini `gemini-2.0-flash`); change it to any model your account offers.
 4. *(Optional)* Activate the **MRP Intelligence: Daily Production Briefing** scheduled action (developer mode → Settings → Technical → Scheduled Actions).
 
 ### Usage
@@ -76,14 +76,9 @@ Requires Odoo **20.0** (Community or Enterprise). Python dependency: `requests` 
 - **Operational Alerts**: *Start Work*, *Resolve*, *Dismiss*, *Open Source Record*, *Schedule Activity*.
 - **What-If Scenarios**: *Run Simulation*, *Mark Applied Manually*.
 
-### Running the tests
+### Testing
 
-The module ships automated tests in `tests/`. They cover readiness, shortages, phantom kits, route-grounded recommendations, scenarios, drafts, the tool allowlist, security, multi-company isolation and AI provider failures. External AI providers are always mocked, so no paid API is called.
-
-```bash
-odoo-bin -d <test_db> --addons-path=<odoo>/addons,<this repo> \
-  -i mrp_intelligence_agent --test-tags /mrp_intelligence_agent --stop-after-init
-```
+The module has no automated test suite yet (there is no `tests/` folder). It was checked manually on Odoo 20: readiness, shortages, phantom kits, unit conversion, route-grounded recommendations, drafts, scenarios, alerts, re-runs, the tool allowlist, security roles, multi-company isolation and AI provider failures, with external providers mocked so no paid API was called.
 
 ### Uninstalling
 

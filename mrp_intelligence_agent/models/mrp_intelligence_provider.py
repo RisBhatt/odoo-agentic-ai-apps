@@ -29,6 +29,17 @@ DEFAULT_DATA_SHARING_NOTICE = (
 )
 
 
+# Model used when the administrator leaves "Model Identifier" empty.
+# 'deterministic-rule-v1' is the local engine's label only, never a real model.
+LOCAL_MODEL_IDENTIFIER = 'deterministic-rule-v1'
+DEFAULT_MODEL_IDENTIFIERS = {
+    'local_rule': LOCAL_MODEL_IDENTIFIER,
+    'openai_compatible': 'gpt-4o-mini',
+    'anthropic': 'claude-opus-5-5',
+    'gemini': 'gemini-2.0-flash',
+}
+
+
 class MrpIntelligenceProvider(models.Model):
     _name = 'mrp.intelligence.provider'
     _description = 'MRP Intelligence AI Provider Configuration'
@@ -53,8 +64,10 @@ class MrpIntelligenceProvider(models.Model):
         help='HTTPS endpoint URL for external provider calls (e.g., https://api.openai.com/v1/chat/completions or local Ollama endpoint).',
     )
     model_identifier = fields.Char(
-        string='Model Identifier', default='deterministic-rule-v1',
-        help='Model name configured by the AI Administrator.',
+        string='Model Identifier',
+        default=lambda self: DEFAULT_MODEL_IDENTIFIERS[self.env.context.get('default_provider_type') or 'local_rule'],
+        help='Model name sent to the provider. Filled with a default for the chosen provider type; '
+             'change it to any model your provider account offers.',
     )
     secret_env_var = fields.Char(
         string='Secret Environment Variable',
@@ -116,6 +129,32 @@ class MrpIntelligenceProvider(models.Model):
         'CHECK(retention_days >= 1)',
         'Retention days must be at least 1.',
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            ptype = vals.get('provider_type') or 'local_rule'
+            if not vals.get('model_identifier') or (
+                vals['model_identifier'] == LOCAL_MODEL_IDENTIFIER and ptype != 'local_rule'
+            ):
+                vals['model_identifier'] = DEFAULT_MODEL_IDENTIFIERS[ptype]
+        return super().create(vals_list)
+
+    @api.onchange('provider_type')
+    def _onchange_provider_type_model(self):
+        """Swap the model for the new type's default unless the admin typed their own."""
+        if self.provider_type and (
+            not self.model_identifier or self.model_identifier in DEFAULT_MODEL_IDENTIFIERS.values()
+        ):
+            self.model_identifier = DEFAULT_MODEL_IDENTIFIERS[self.provider_type]
+
+    def _get_request_model(self):
+        """Model to send: the configured one, or the type default if empty or the local placeholder."""
+        self.ensure_one()
+        model = (self.model_identifier or '').strip()
+        if not model or model == LOCAL_MODEL_IDENTIFIER:
+            model = DEFAULT_MODEL_IDENTIFIERS.get(self.provider_type, '')
+        return model
 
     @api.depends('provider_type', 'secret_env_var', 'api_key')
     def _compute_has_credentials(self):
@@ -290,7 +329,7 @@ class MrpIntelligenceProvider(models.Model):
             if api_key:
                 headers['Authorization'] = f'Bearer {api_key}'
             body = {
-                'model': self.model_identifier or 'gpt-4o-mini',
+                'model': self._get_request_model(),
                 'temperature': self.temperature,
                 'max_tokens': self.max_tokens,
                 'response_format': {'type': 'json_object'},
@@ -309,17 +348,20 @@ class MrpIntelligenceProvider(models.Model):
             }
             if api_key:
                 headers['x-api-key'] = api_key
+            # Current Claude models reject sampling parameters (temperature) with
+            # HTTP 400 and always think; low effort keeps the short JSON answer
+            # within max_tokens.
             body = {
-                'model': self.model_identifier or 'claude-3-5-sonnet-latest',
+                'model': self._get_request_model(),
                 'max_tokens': self.max_tokens,
-                'temperature': self.temperature,
+                'output_config': {'effort': 'low'},
                 'system': system_prompt,
                 'messages': [{'role': 'user', 'content': user_content}],
             }
             return url, headers, body
 
         if self.provider_type == 'gemini':
-            model_name = self.model_identifier or 'gemini-2.0-flash'
+            model_name = self._get_request_model()
             url = (self.endpoint_url or f'https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent').strip()
             headers = {'Content-Type': 'application/json'}
             if api_key:
