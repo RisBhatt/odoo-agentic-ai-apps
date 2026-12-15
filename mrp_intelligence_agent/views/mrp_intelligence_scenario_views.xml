@@ -49,7 +49,7 @@
                         </group>
                     </group>
                     <group string="Simulation Summary" invisible="not result_summary">
-                        <field name="result_summary" nolabel="1"/>
+                        <field name="result_summary" nolabel="1" colspan="2"/>
                     </group>
                     <notebook invisible="not result_snapshot">
                         <page string="Result Snapshot JSON">

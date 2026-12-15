@@ -54,6 +54,12 @@ class MrpIntelligenceRecommendation(models.Model):
     ], string='Planner Feedback', tracking=True)
     actual_outcome = fields.Text(string='Actual Outcome / Notes')
 
+    @api.depends('product_id', 'option_type')
+    def _compute_display_name(self):
+        options = dict(self._fields['option_type']._description_selection(self.env))
+        for rec in self:
+            rec.display_name = f"{options.get(rec.option_type, '')}: {rec.product_id.display_name or ''}"
+
     def action_approve(self):
         for rec in self:
             rec.write({

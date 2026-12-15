@@ -127,8 +127,17 @@ class MrpIntelligenceScenario(models.Model):
             wc_note = 'Existing routing work centers retained.'
             if scenario.alternate_workcenter_id and mo.workorder_ids:
                 alt_wc = scenario.alternate_workcenter_id
-                eff = (alt_wc.time_efficiency or 100.0) / 100.0
-                sim_duration = (sim_duration / eff) if eff > 0 else sim_duration
+                # Work-order durations already include the original work
+                # center's efficiency: let Odoo re-plan each open operation on
+                # the alternate one (undoes the original efficiency/capacity,
+                # applies the alternate's), instead of dividing a second time.
+                # Odoo 19 ignores ``ratio`` when an alternative work center is
+                # given, so scale the per-cycle time here and keep setup/cleanup once.
+                sim_duration = 0.0
+                for wo in mo.workorder_ids.filtered(lambda w: w.state not in ('done', 'cancel')):
+                    _cap, setup, cleanup = alt_wc._get_capacity(wo.product_id, wo.product_uom_id, wo.production_bom_id.product_qty or 1)
+                    alt_duration = wo._get_duration_expected(alternative_workcenter=alt_wc)
+                    sim_duration += setup + cleanup + max(alt_duration - setup - cleanup, 0.0) * qty_ratio
                 wc_note = f'Alternate work center {alt_wc.display_name} (efficiency {alt_wc.time_efficiency:.0f}%) simulated.'
 
             snapshot = {

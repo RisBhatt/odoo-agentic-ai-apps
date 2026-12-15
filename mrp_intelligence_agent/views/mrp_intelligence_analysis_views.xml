@@ -102,13 +102,13 @@
                         </group>
                     </group>
                     <group string="Deterministic Summary" invisible="not summary">
-                        <field name="summary" nolabel="1"/>
+                        <field name="summary" nolabel="1" colspan="2"/>
                     </group>
                     <group string="AI Explanation &amp; Priorities" invisible="not ai_explanation">
-                        <field name="ai_explanation" nolabel="1"/>
+                        <field name="ai_explanation" nolabel="1" colspan="2"/>
                     </group>
                     <group string="Assumptions &amp; Methodology" invisible="not assumptions_note">
-                        <field name="assumptions_note" nolabel="1"/>
+                        <field name="assumptions_note" nolabel="1" colspan="2"/>
                     </group>
                     <notebook>
                         <page string="Target MOs" name="target_mos">
