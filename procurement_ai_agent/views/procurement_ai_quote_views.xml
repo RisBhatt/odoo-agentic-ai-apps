@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_ai_quote_list" model="ir.ui.view">
+        <field name="name">procurement.ai.quote.list</field>
+        <field name="model">procurement.ai.quote</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Quotations">
+                <field name="name"/>
+                <field name="analysis_id"/>
+                <field name="partner_id"/>
+                <field name="quote_reference"/>
+                <field name="quote_date"/>
+                <field name="validity_date"/>
+                <field name="is_expired"/>
+                <field name="currency_id"/>
+                <field name="total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="normalized_landed_total" widget="monetary" options="{'currency_field': 'analysis_currency_id'}" optional="show"/>
+                <field name="lead_time_days" optional="show"/>
+                <field name="avg_confidence" optional="show"/>
+                <field name="unmatched_line_count" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'extracted')"
+                       decoration-warning="state == 'needs_review'"
+                       decoration-success="state in ('verified', 'selected')"
+                       decoration-muted="state == 'excluded'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_quote_kanban" model="ir.ui.view">
+        <field name="name">procurement.ai.quote.kanban</field>
+        <field name="model">procurement.ai.quote</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="total"/>
+                <field name="currency_id"/>
+                <field name="lead_time_days"/>
+                <field name="avg_confidence"/>
+                <field name="is_expired"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <strong><field name="name"/></strong>
+                            <field name="state" widget="badge"/>
+                        </div>
+                        <div class="text-muted"><field name="partner_id"/></div>
+                        <div class="mt-1">
+                            <span>Total: <field name="total" widget="monetary"/></span>
+                        </div>
+                        <div class="small text-muted">
+                            Lead Time: <field name="lead_time_days"/>d | Conf: <field name="avg_confidence"/>
+                            <span t-if="record.is_expired.raw_value" class="badge text-bg-danger ms-1">Expired</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_quote_form" model="ir.ui.view">
+        <field name="name">procurement.ai.quote.form</field>
+        <field name="model">procurement.ai.quote</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Quotation">
+                <header>
+                    <button name="action_auto_match_products" string="Suggest Product Matches" type="object" class="btn-secondary" invisible="state in ('selected', 'excluded')"/>
+                    <button name="action_verify_quote" string="Verify Quotation" type="object" class="btn-primary" invisible="state in ('verified', 'selected', 'excluded')"/>
+                    <button name="action_create_or_update_draft_rfq" string="Prepare Draft RFQ" type="object" class="btn-secondary" invisible="state not in ('verified', 'selected')"/>
+                    <button name="action_exclude_quote" string="Exclude" type="object" class="btn-secondary" invisible="state in ('excluded', 'selected')"/>
+                    <button name="action_reopen_review" string="Reopen Review" type="object" class="btn-secondary" invisible="state not in ('verified', 'excluded')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,extracted,needs_review,verified,selected"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state not in ('extracted', 'needs_review')">
+                        Extracted values are <strong>unverified</strong> until reviewed against the original document. Confirm product matches and uncertain fields before verifying.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not is_expired">
+                        This quotation is <strong>expired</strong> (valid until <field name="validity_date" readonly="1" class="oe_inline"/>).
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Quotation Header">
+                            <field name="analysis_id"/>
+                            <field name="partner_id"/>
+                            <field name="quote_reference"/>
+                            <field name="quote_date"/>
+                            <field name="validity_date"/>
+                            <field name="is_expired" invisible="1"/>
+                            <field name="currency_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Commercial &amp; Delivery Terms">
+                            <field name="lead_time_days"/>
+                            <field name="delivery_charge"/>
+                            <field name="payment_term_id"/>
+                            <field name="payment_terms_text" invisible="not payment_terms_text"/>
+                            <field name="incoterm_id"/>
+                            <field name="delivery_terms_text" invisible="not delivery_terms_text"/>
+                            <field name="purchase_order_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Normalized &amp; Review Lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="vendor_product_ref"/>
+                                    <field name="original_description"/>
+                                    <field name="product_id"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="delivery_days"/>
+                                    <field name="line_total"/>
+                                    <field name="normalized_line_total" optional="show"/>
+                                    <field name="match_state" widget="badge"
+                                           decoration-danger="match_state == 'unmatched'"
+                                           decoration-warning="match_state == 'suggested'"
+                                           decoration-success="match_state == 'confirmed'"/>
+                                    <field name="confidence"/>
+                                    <field name="uncertain_fields" optional="show"/>
+                                    <button name="action_confirm_match" string="Confirm" type="object" icon="fa-check" invisible="match_state == 'confirmed' or not product_id"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_untaxed"/>
+                                <field name="amount_tax"/>
+                                <field name="delivery_charge"/>
+                                <field name="total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Original Extracted Evidence" name="extracted_evidence">
+                            <group>
+                                <group>
+                                    <field name="source_attachment_id"/>
+                                    <field name="parser_used"/>
+                                    <field name="file_hash"/>
+                                </group>
+                                <group>
+                                    <field name="avg_confidence"/>
+                                    <field name="correction_count"/>
+                                    <field name="reviewer_id"/>
+                                    <field name="reviewed_date"/>
+                                </group>
+                            </group>
+                            <group string="Extraction Warnings" invisible="not extraction_warnings">
+                                <field name="extraction_warnings" nolabel="1"/>
+                            </group>
+                            <group string="Original Raw Line Values">
+                                <field name="line_ids" readonly="1">
+                                    <list create="0" delete="0" edit="0">
+                                        <field name="original_description"/>
+                                        <field name="original_qty"/>
+                                        <field name="original_uom"/>
+                                        <field name="original_price_unit"/>
+                                        <field name="original_discount"/>
+                                        <field name="original_tax_text"/>
+                                        <field name="original_delivery_days"/>
+                                        <field name="match_evidence"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Extracted Document Excerpt (Untrusted)">
+                                <field name="extracted_excerpt" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Normalization &amp; Compliance" name="normalization">
+                            <group>
+                                <group string="Normalized Amounts (Analysis Currency)">
+                                    <field name="analysis_currency_id"/>
+                                    <field name="currency_rate_used"/>
+                                    <field name="currency_rate_date"/>
+                                    <field name="normalized_subtotal"/>
+                                    <field name="normalized_tax_total"/>
+                                    <field name="normalized_delivery_charge"/>
+                                    <field name="normalized_landed_total"/>
+                                </group>
+                                <group string="Quality &amp; Notes">
+                                    <field name="quality_compliance_notes"/>
+                                    <field name="notes"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_quote_search" model="ir.ui.view">
+        <field name="name">procurement.ai.quote.search</field>
+        <field name="model">procurement.ai.quote</field>
+        <field name="arch" type="xml">
+            <search string="Search Quotations">
+                <field name="name"/>
+                <field name="analysis_id"/>
+                <field name="partner_id"/>
+                <field name="quote_reference"/>
+                <filter name="filter_needs_review" string="Awaiting Review" domain="[('state', 'in', ('draft', 'extracted', 'needs_review'))]"/>
+                <filter name="filter_verified" string="Verified" domain="[('state', '=', 'verified')]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_analysis" string="Analysis" context="{'group_by': 'analysis_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_quote" model="ir.actions.act_window">
+        <field name="name">Vendor Quotations</field>
+        <field name="res_model">procurement.ai.quote</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>

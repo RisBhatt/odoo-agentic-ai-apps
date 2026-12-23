@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_ai_exception_list" model="ir.ui.view">
+        <field name="name">procurement.ai.exception.list</field>
+        <field name="model">procurement.ai.exception</field>
+        <field name="arch" type="xml">
+            <list string="Exceptions Queue">
+                <field name="name"/>
+                <field name="analysis_id"/>
+                <field name="quote_id"/>
+                <field name="category"/>
+                <field name="severity" widget="badge"
+                       decoration-info="severity == 'low'"
+                       decoration-warning="severity == 'medium'"
+                       decoration-danger="severity in ('high', 'critical')"/>
+                <field name="assigned_to"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'open'"
+                       decoration-warning="state == 'in_review'"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state in ('accepted', 'excluded')"/>
+                <field name="create_date"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_exception_form" model="ir.ui.view">
+        <field name="name">procurement.ai.exception.form</field>
+        <field name="model">procurement.ai.exception</field>
+        <field name="arch" type="xml">
+            <form string="Procurement Exception">
+                <header>
+                    <button name="action_start_review" string="Start Review" type="object" class="btn-secondary" invisible="state != 'open'"/>
+                    <button name="action_resolve" string="Resolve" type="object" class="btn-primary" invisible="state in ('resolved', 'accepted', 'excluded')"/>
+                    <button name="action_accept_exception" string="Accept Exception" type="object" class="btn-warning" invisible="state in ('resolved', 'accepted', 'excluded')"/>
+                    <button name="action_exclude_linked_quote" string="Exclude Quote" type="object" class="btn-danger" invisible="not quote_id or state in ('resolved', 'accepted', 'excluded')"/>
+                    <button name="action_schedule_activity" string="Schedule Activity" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,in_review,resolved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="analysis_id"/>
+                            <field name="quote_id"/>
+                            <field name="category"/>
+                            <field name="severity" widget="badge"/>
+                        </group>
+                        <group>
+                            <field name="assigned_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="resolved_by"/>
+                            <field name="resolved_date"/>
+                        </group>
+                    </group>
+                    <group string="Evidence">
+                        <field name="evidence" nolabel="1"/>
+                    </group>
+                    <group string="Resolution">
+                        <field name="resolution"/>
+                        <field name="resolution_reason" placeholder="Required justification when resolving, accepting, or excluding..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_exception_search" model="ir.ui.view">
+        <field name="name">procurement.ai.exception.search</field>
+        <field name="model">procurement.ai.exception</field>
+        <field name="arch" type="xml">
+            <search string="Search Exceptions">
+                <field name="name"/>
+                <field name="analysis_id"/>
+                <field name="quote_id"/>
+                <field name="assigned_to"/>
+                <filter name="filter_open" string="Open / In Review" domain="[('state', 'in', ('open', 'in_review'))]"/>
+                <filter name="filter_high" string="High / Critical" domain="[('severity', 'in', ('high', 'critical'))]"/>
+                <separator/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_exception" model="ir.actions.act_window">
+        <field name="name">Exceptions</field>
+        <field name="res_model">procurement.ai.exception</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_open': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_pai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.procurement.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="38"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="AI Procurement" string="AI Procurement" name="procurement_ai_agent"
+                     groups="procurement_ai_agent.group_procurement_ai_manager,procurement_ai_agent.group_procurement_ai_admin">
+                    <block title="AI Governance &amp; Safety" name="pai_ai_governance_block">
+                        <setting id="pai_ai_enabled_setting"
+                                 string="Enable External AI Processing"
+                                 help="When disabled, demand summaries, quote imports, comparisons, and draft RFQ preparation still work manually/deterministically.">
+                            <field name="pai_ai_enabled"/>
+                        </setting>
+                        <setting id="pai_default_provider_setting"
+                                 string="Default AI Provider"
+                                 help="External providers require explicit administrator opt-in and HTTPS endpoints (except localhost).">
+                            <field name="pai_default_provider_id"/>
+                        </setting>
+                        <setting id="pai_allow_draft_tools_setting"
+                                 string="Allow User-Confirmed Draft Tools"
+                                 help="Autonomous PO confirmation, approvals, receipts, bills, payments, and bank edits are ALWAYS forbidden.">
+                            <field name="pai_allow_draft_tools"/>
+                        </setting>
+                        <setting id="pai_retention_setting"
+                                 string="Audit Log Retention (Days)"
+                                 help="Expired audit records are purged automatically by the daily scheduled action.">
+                            <field name="pai_audit_retention_days"/>
+                        </setting>
+                    </block>
+                    <block title="Quotation Ingestion &amp; Comparison Policy" name="pai_policy_block"
+                           groups="procurement_ai_agent.group_procurement_ai_manager">
+                        <setting id="pai_max_upload_setting" string="Max Quote File Size (MB)">
+                            <field name="pai_max_upload_mb"/>
+                        </setting>
+                        <setting id="pai_fx_policy_setting" string="Currency Conversion Date Policy">
+                            <field name="pai_currency_rate_policy"/>
+                        </setting>
+                        <setting id="pai_price_var_setting" string="Default Price Variance Threshold (%)">
+                            <field name="pai_price_variance_threshold_pct"/>
+                        </setting>
+                        <setting id="pai_lt_outlier_setting" string="Default Lead Time Outlier (Days)">
+                            <field name="pai_lead_time_outlier_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

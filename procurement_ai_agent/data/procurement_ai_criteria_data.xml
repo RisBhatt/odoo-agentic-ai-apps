@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="default_procurement_ai_criteria" model="procurement.ai.criteria">
+            <field name="name">Standard Weighted Procurement Criteria</field>
+            <field name="version">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="active">True</field>
+            <field name="weight_price">45.0</field>
+            <field name="weight_lead_time">25.0</field>
+            <field name="weight_payment_terms">10.0</field>
+            <field name="weight_vendor_history">10.0</field>
+            <field name="weight_compliance">10.0</field>
+            <field name="exclude_expired_quotes">True</field>
+            <field name="exclude_blocked_vendors">True</field>
+            <field name="require_matched_lines">False</field>
+            <field name="max_lead_time_days">0</field>
+            <field name="price_variance_threshold_pct">15.0</field>
+            <field name="lead_time_outlier_days">45</field>
+        </record>
+    </data>
+</odoo>

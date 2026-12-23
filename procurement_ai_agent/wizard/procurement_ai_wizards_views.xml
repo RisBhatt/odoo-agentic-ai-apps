@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Start Analysis Wizard -->
+    <record id="view_procurement_ai_analysis_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.ai.analysis.wizard.form</field>
+        <field name="model">procurement.ai.analysis.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Start AI Procurement Analysis">
+                <group>
+                    <group>
+                        <field name="source_type" widget="radio"/>
+                        <field name="title" placeholder="e.g. Q1 Raw Material Sourcing"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <field name="warehouse_id"/>
+                        <field name="required_date"/>
+                        <field name="auto_summarize"/>
+                    </group>
+                </group>
+                <group invisible="source_type != 'rfq'">
+                    <field name="source_po_id" required="source_type == 'rfq'"/>
+                </group>
+                <group invisible="source_type != 'replenishment'">
+                    <field name="orderpoint_ids" widget="many2many_tags" required="source_type == 'replenishment'"/>
+                </group>
+                <group invisible="source_type != 'manual'">
+                    <field name="product_ids" widget="many2many_tags" required="source_type == 'manual'"/>
+                </group>
+                <footer>
+                    <button name="action_create_analysis" string="Create Analysis" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_analysis_wizard" model="ir.actions.act_window">
+        <field name="name">Start AI Analysis</field>
+        <field name="res_model">procurement.ai.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Import Quote Wizard -->
+    <record id="view_procurement_ai_quote_import_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.ai.quote.import.wizard.form</field>
+        <field name="model">procurement.ai.quote.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Vendor Quotation">
+                <div class="alert alert-info" role="alert">
+                    Uploaded files (CSV, XLSX, PDF) are validated and parsed into <strong>unverified draft lines</strong>.
+                    Always review extracted values and confirm product matches before comparison.
+                </div>
+                <group>
+                    <group>
+                        <field name="analysis_id" readonly="1"/>
+                        <field name="partner_id"/>
+                        <field name="import_mode" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="quote_reference"/>
+                        <field name="currency_id"/>
+                        <field name="validity_date"/>
+                        <field name="lead_time_days"/>
+                        <field name="delivery_charge"/>
+                    </group>
+                </group>
+                <group invisible="import_mode != 'file'">
+                    <field name="quote_file" filename="quote_filename" required="import_mode == 'file'"/>
+                    <field name="quote_filename" invisible="1"/>
+                    <field name="auto_match"/>
+                </group>
+                <footer>
+                    <button name="action_import_quote" string="Import Quotation" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Prepare Draft RFQ Wizard -->
+    <record id="view_procurement_ai_rfq_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.ai.rfq.wizard.form</field>
+        <field name="model">procurement.ai.rfq.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Prepare Draft RFQ(s)">
+                <div class="alert alert-warning" role="alert">
+                    Safety Gate: This action creates or updates <strong>DRAFT RFQs only</strong>.
+                    No RFQ email will be sent and no Purchase Order will be confirmed automatically.
+                </div>
+                <group>
+                    <field name="analysis_id" readonly="1"/>
+                    <field name="mode" widget="radio"/>
+                    <field name="vendor_ids" widget="many2many_tags" invisible="mode != 'create_new'" required="mode == 'create_new'"/>
+                    <field name="existing_po_id" invisible="mode != 'append_existing'" required="mode == 'append_existing'"/>
+                    <field name="confirm_draft_only"/>
+                </group>
+                <footer>
+                    <button name="action_prepare_rfqs" string="Prepare Draft RFQ(s)" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Manager Override Wizard -->
+    <record id="view_procurement_ai_override_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.ai.override.wizard.form</field>
+        <field name="model">procurement.ai.override.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Override Recommendation">
+                <div class="alert alert-warning" role="alert">
+                    Overriding the weighted recommendation requires a clear audit reason. The original comparison snapshot remains immutable.
+                </div>
+                <group>
+                    <field name="analysis_id" readonly="1"/>
+                    <field name="comparison_id" readonly="1"/>
+                    <field name="quote_id"/>
+                    <field name="reason" placeholder="Document commercial, risk, compliance, or strategic reason for override..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_override" string="Confirm Override" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_procurement_ai_analysis" model="ir.sequence">
+            <field name="name">Procurement AI Analysis</field>
+            <field name="code">procurement.ai.analysis</field>
+            <field name="prefix">PAI/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_procurement_ai_quote" model="ir.sequence">
+            <field name="name">Procurement AI Quote</field>
+            <field name="code">procurement.ai.quote</field>
+            <field name="prefix">PAQ/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_procurement_ai_exception" model="ir.sequence">
+            <field name="name">Procurement AI Exception</field>
+            <field name="code">procurement.ai.exception</field>
+            <field name="prefix">PAE/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_procurement_ai_run_log" model="ir.sequence">
+            <field name="name">Procurement AI Run Log</field>
+            <field name="code">procurement.ai.run.log</field>
+            <field name="prefix">PAL/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

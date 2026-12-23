@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Safe defaults: external AI disabled until admin explicitly enables & opts in -->
+        <record id="param_pai_ai_enabled" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.ai_enabled</field>
+            <field name="value">False</field>
+        </record>
+        <record id="param_pai_allow_draft_tools" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.allow_draft_tools</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_pai_max_upload_mb" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.max_upload_mb</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_pai_currency_rate_policy" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.currency_rate_policy</field>
+            <field name="value">today</field>
+        </record>
+        <record id="param_pai_price_variance_pct" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.price_variance_threshold_pct</field>
+            <field name="value">15.0</field>
+        </record>
+        <record id="param_pai_lead_time_outlier_days" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.lead_time_outlier_days</field>
+            <field name="value">45</field>
+        </record>
+        <record id="param_pai_audit_retention_days" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.audit_retention_days</field>
+            <field name="value">90</field>
+        </record>
+
+        <!-- Default local deterministic provider (nothing leaves Odoo) -->
+        <record id="default_procurement_ai_provider_local" model="procurement.ai.provider">
+            <field name="name">Local Deterministic Engine</field>
+            <field name="sequence">1</field>
+            <field name="provider_type">local_rule</field>
+            <field name="model_identifier">deterministic-rule-v1</field>
+            <field name="company_id" eval="False"/>
+            <field name="enable_read_tools">True</field>
+            <field name="enable_draft_tools">True</field>
+            <field name="data_sharing_opt_in">False</field>
+            <field name="retention_days">90</field>
+        </record>
+
+        <record id="param_pai_default_provider" model="ir.config_parameter">
+            <field name="key">procurement_ai_agent.default_provider_id</field>
+            <field name="value" ref="default_procurement_ai_provider_local"/>
+        </record>
+    </data>
+</odoo>

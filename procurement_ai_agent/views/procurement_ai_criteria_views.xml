@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_ai_criteria_list" model="ir.ui.view">
+        <field name="name">procurement.ai.criteria.list</field>
+        <field name="model">procurement.ai.criteria</field>
+        <field name="arch" type="xml">
+            <list string="Comparison Criteria">
+                <field name="name"/>
+                <field name="version"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="weight_price"/>
+                <field name="weight_lead_time"/>
+                <field name="weight_payment_terms"/>
+                <field name="weight_vendor_history"/>
+                <field name="weight_compliance"/>
+                <field name="total_weight"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_criteria_form" model="ir.ui.view">
+        <field name="name">procurement.ai.criteria.form</field>
+        <field name="model">procurement.ai.criteria</field>
+        <field name="arch" type="xml">
+            <form string="Procurement Comparison Criteria">
+                <header>
+                    <button name="action_new_version" string="Create New Version" type="object" class="btn-secondary" groups="procurement_ai_agent.group_procurement_ai_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Criteria Set Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="version"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="total_weight"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Weighted Criteria (auto-normalized to 100%)">
+                            <field name="weight_price"/>
+                            <field name="weight_lead_time"/>
+                            <field name="weight_payment_terms"/>
+                            <field name="weight_vendor_history"/>
+                            <field name="weight_compliance"/>
+                        </group>
+                        <group string="Hard Constraints &amp; Exception Thresholds">
+                            <field name="exclude_expired_quotes"/>
+                            <field name="exclude_blocked_vendors"/>
+                            <field name="require_matched_lines"/>
+                            <field name="max_lead_time_days"/>
+                            <field name="price_variance_threshold_pct"/>
+                            <field name="lead_time_outlier_days"/>
+                            <field name="outlier_deviation_pct"/>
+                        </group>
+                    </group>
+                    <group string="Policy Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_criteria" model="ir.actions.act_window">
+        <field name="name">Comparison Criteria</field>
+        <field name="res_model">procurement.ai.criteria</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_inherit_pai" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.procurement.ai</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_start_procurement_ai_analysis"
+                        string="AI Procurement Analysis"
+                        type="object"
+                        class="btn-secondary"
+                        groups="procurement_ai_agent.group_procurement_ai_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_procurement_analyses"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-lightbulb-o"
+                        groups="procurement_ai_agent.group_procurement_ai_user,procurement_ai_agent.group_procurement_ai_auditor"
+                        invisible="procurement_analysis_count == 0">
+                    <field name="procurement_analysis_count" widget="statinfo" string="AI Analyses"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="procurement_analysis_id" readonly="1" groups="procurement_ai_agent.group_procurement_ai_user,procurement_ai_agent.group_procurement_ai_auditor" invisible="not procurement_analysis_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

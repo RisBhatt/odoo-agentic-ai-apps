@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_ai_dashboard_form" model="ir.ui.view">
+        <field name="name">procurement.ai.dashboard.form</field>
+        <field name="model">procurement.ai.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="AI Procurement Dashboard" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>AI Procurement Dashboard</h1>
+                        <p class="text-muted">Live metrics reconciled from underlying records for <field name="company_id" readonly="1" class="oe_inline"/>.</p>
+                    </div>
+                    <field name="can_view_operations" invisible="1"/>
+                    <field name="can_view_ai_logs" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+
+                    <div class="row g-3 my-2" invisible="not can_view_operations">
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Pending Analyses</div>
+                                <div class="fs-2 fw-bold"><field name="pending_analyses"/></div>
+                                <button name="action_open_pending_analyses" string="View Pending" type="object" class="btn btn-sm btn-link p-0 text-start"/>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Quotes Awaiting Review</div>
+                                <div class="fs-2 fw-bold"><field name="quotes_awaiting_review"/></div>
+                                <button name="action_open_quotes_review" string="Review Quotes" type="object" class="btn btn-sm btn-link p-0 text-start"/>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Estimated Savings (ESTIMATE)</div>
+                                <div class="fs-2 fw-bold text-success"><field name="estimated_savings_total" widget="monetary"/></div>
+                                <div class="small text-muted">Estimate vs highest eligible quote / target</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Avg Quote Turnaround (Hours)</div>
+                                <div class="fs-2 fw-bold"><field name="avg_quote_turnaround_hours"/></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Open Exceptions</div>
+                                <div class="fs-2 fw-bold text-warning"><field name="open_exception_count"/></div>
+                                <button name="action_open_exceptions" string="Open Queue" type="object" class="btn btn-sm btn-link p-0 text-start"/>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">High / Critical Exceptions</div>
+                                <div class="fs-2 fw-bold text-danger"><field name="high_exception_count"/></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 my-2" invisible="not can_view_ai_logs">
+                        <div class="col-12">
+                            <h3 class="mt-2">AI Governance &amp; Processing Usage</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Total AI / Audit Runs</div>
+                                <div class="fs-2 fw-bold"><field name="ai_run_count"/></div>
+                                <button name="action_open_run_logs" string="View Logs" type="object" class="btn btn-sm btn-link p-0 text-start"/>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Tokens Consumed</div>
+                                <div class="fs-2 fw-bold"><field name="ai_total_tokens"/></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Estimated AI Cost</div>
+                                <div class="fs-2 fw-bold"><field name="ai_cost_estimate"/></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-3 border shadow-sm">
+                                <div class="text-muted small">Fallbacks / Failures / Blocks</div>
+                                <div class="fs-2 fw-bold text-danger"><field name="ai_failure_count"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_dashboard" model="ir.actions.server">
+        <field name="name">Dashboard</field>
+        <field name="model_id" ref="model_procurement_ai_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+</odoo>

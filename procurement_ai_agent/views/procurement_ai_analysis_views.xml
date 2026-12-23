@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_ai_analysis_list" model="ir.ui.view">
+        <field name="name">procurement.ai.analysis.list</field>
+        <field name="model">procurement.ai.analysis</field>
+        <field name="arch" type="xml">
+            <list string="AI Procurement Analyses">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="source_type"/>
+                <field name="requester_id"/>
+                <field name="required_date"/>
+                <field name="quote_count" string="Quotes"/>
+                <field name="open_exception_count" string="Open Exceptions"/>
+                <field name="recommended_vendor_id" optional="show"/>
+                <field name="selected_vendor_id" optional="show"/>
+                <field name="estimated_savings" string="Est. Savings (Estimate)" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'in_review', 'rfq_prepared')"
+                       decoration-warning="state in ('quotes_received', 'compared')"
+                       decoration-success="state in ('decided', 'done')"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_analysis_kanban" model="ir.ui.view">
+        <field name="name">procurement.ai.analysis.kanban</field>
+        <field name="model">procurement.ai.analysis</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="requester_id"/>
+                <field name="quote_count"/>
+                <field name="open_exception_count"/>
+                <field name="estimated_savings"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="name"/></strong>
+                            <field name="required_date"/>
+                        </div>
+                        <div class="text-truncate"><field name="title"/></div>
+                        <div class="small text-muted mt-1">
+                            Quotes: <field name="quote_count"/> |
+                            Exceptions: <field name="open_exception_count"/>
+                        </div>
+                        <div class="small mt-1" t-if="record.estimated_savings.raw_value &gt; 0">
+                            Est. Savings: <field name="estimated_savings" widget="monetary"/>
+                        </div>
+                        <footer class="pt-1">
+                            <field name="requester_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_analysis_form" model="ir.ui.view">
+        <field name="name">procurement.ai.analysis.form</field>
+        <field name="model">procurement.ai.analysis</field>
+        <field name="arch" type="xml">
+            <form string="AI Procurement Analysis">
+                <header>
+                    <button name="action_generate_demand_summary" string="Summarize Demand" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_suggest_vendors" string="Suggest Vendors" type="object" class="btn-secondary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_open_rfq_wizard" string="Prepare Draft RFQ(s)" type="object" class="btn-secondary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_open_quote_import_wizard" string="Import Quote" type="object" class="btn-secondary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_run_comparison" string="Compare &amp; Recommend" type="object" class="btn-primary" invisible="state in ('done', 'cancelled') or quote_count == 0"/>
+                    <button name="action_select_recommended_vendor" string="Select Recommended" type="object" class="btn-success" invisible="not recommended_vendor_id or state in ('decided', 'done', 'cancelled')"/>
+                    <button name="action_open_override_wizard" string="Override..." type="object" class="btn-warning" groups="procurement_ai_agent.group_procurement_ai_manager" invisible="not latest_comparison_id or state in ('done', 'cancelled')"/>
+                    <button name="action_approve_decision" string="Approve Decision" type="object" class="btn-primary" groups="procurement_ai_agent.group_procurement_ai_manager" invisible="not selected_vendor_id or approval_state == 'approved' or state in ('done', 'cancelled')"/>
+                    <button name="action_mark_done" string="Complete" type="object" class="btn-secondary" invisible="state != 'decided'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_review,rfq_prepared,quotes_received,compared,decided,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rfqs" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="rfq_count" widget="statinfo" string="RFQs / POs"/>
+                        </button>
+                        <button name="action_view_quotes" type="object" class="oe_stat_button" icon="fa-files-o">
+                            <field name="quote_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                        <button name="action_view_comparisons" type="object" class="oe_stat_button" icon="fa-balance-scale">
+                            <field name="comparison_count" widget="statinfo" string="Comparisons"/>
+                        </button>
+                        <button name="action_view_exceptions" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="open_exception_count" widget="statinfo" string="Open Exceptions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h2><field name="title" placeholder="Analysis Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Demand Context">
+                            <field name="source_type"/>
+                            <field name="source_po_id" invisible="source_type != 'rfq'"/>
+                            <field name="source_ref"/>
+                            <field name="warehouse_id"/>
+                            <field name="required_date"/>
+                            <field name="analytic_context"/>
+                        </group>
+                        <group string="Governance &amp; Criteria">
+                            <field name="requester_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id"/>
+                            <field name="currency_rate_policy"/>
+                            <field name="criteria_set_id"/>
+                            <field name="approval_state" widget="badge"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Demand Lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="internal_ref"/>
+                                    <field name="description"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="required_date"/>
+                                    <field name="target_price"/>
+                                    <field name="source_line_ref" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Summary &amp; Shortlist" name="summary">
+                            <group string="Demand Summary (Editable — Review Before Proceeding)">
+                                <field name="demand_summary" nolabel="1"/>
+                            </group>
+                            <group string="Source Evidence &amp; Missing Info">
+                                <field name="demand_evidence" nolabel="1"/>
+                            </group>
+                            <group string="Shortlisted Vendors (Active Only)">
+                                <field name="suggested_vendor_ids" widget="many2many_tags"/>
+                                <field name="shortlist_notes"/>
+                            </group>
+                        </page>
+                        <page string="Decision &amp; Recommendation" name="decision">
+                            <div class="alert alert-info" role="alert">
+                                AI recommendations are decision-support only and <strong>never</strong> replace Odoo purchase approvals.
+                                Savings shown below are clearly labelled <strong>estimates</strong>.
+                            </div>
+                            <group>
+                                <group string="Selection">
+                                    <field name="latest_comparison_id"/>
+                                    <field name="recommended_vendor_id"/>
+                                    <field name="selected_vendor_id"/>
+                                    <field name="selected_quote_id"/>
+                                    <field name="decided_date"/>
+                                </group>
+                                <group string="Savings Estimate (Estimate Only)">
+                                    <field name="estimated_baseline_total"/>
+                                    <field name="estimated_savings"/>
+                                </group>
+                            </group>
+                            <group string="Recommendation Explanation">
+                                <field name="recommendation_summary" nolabel="1"/>
+                            </group>
+                            <group string="Manager Override Reason" invisible="not override_reason">
+                                <field name="override_reason" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Buyer working notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_ai_analysis_search" model="ir.ui.view">
+        <field name="name">procurement.ai.analysis.search</field>
+        <field name="model">procurement.ai.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Search Analyses">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="requester_id"/>
+                <field name="recommended_vendor_id"/>
+                <field name="selected_vendor_id"/>
+                <filter name="filter_pending" string="Pending" domain="[('state', 'not in', ('done', 'cancelled'))]"/>
+                <filter name="filter_my" string="My Analyses" domain="[('requester_id', '=', uid)]"/>
+                <filter name="filter_compared" string="Compared / Decided" domain="[('state', 'in', ('compared', 'decided'))]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_user" string="Responsible Buyer" context="{'group_by': 'requester_id'}"/>
+                <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_procurement_ai_analysis" model="ir.actions.act_window">
+        <field name="name">Procurement Analyses</field>
+        <field name="res_model">procurement.ai.analysis</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>
